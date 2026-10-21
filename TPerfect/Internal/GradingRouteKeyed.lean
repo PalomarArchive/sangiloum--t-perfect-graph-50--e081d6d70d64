@@ -12,6 +12,7 @@ import Lean.Elab.Tactic.Omega
 /-! Keyed routes in the Routes lemma (the source manuscript).
 These ordinary results apply to the actual fixed prefix and witness families. -/
 
+set_option backward.isDefEq.respectTransparency.types false
 public section
 namespace TPerfect.Internal
 
@@ -210,4 +211,79 @@ theorem grading_route_keyed_isPath_and_isInduced (hk : is_keyed G B C q hs z) :
   exact isPath_and_isInduced_concat_of_no_chord (p'.concat hmb) hpathb hinducedb
     hfreshzb hbz hnoChordz
 
+/-- The support of a keyed route consists of its prefix, witness, and endpoint. -/
+theorem grading_route_keyed_support_iff (hk : is_keyed G B C q hs z) (x : V) :
+    x ∈ (gradingRoute G B C q hs L W P z).support ↔
+      (x ∈ ((keyedRoutePrefix G B C q hs L P z hk).map
+        (Embedding.induce (C ∪ {q})).toHom).support ∨
+        x = keyWitness G B C q hs L W z hk) ∨ x = z.val := by
+  classical
+  have hnp : ¬ is_plain G B C q hs z := hk
+  let p' := (keyedRoutePrefix G B C q hs L P z hk).map
+    (Embedding.induce (C ∪ {q})).toHom
+  let b := keyWitness G B C q hs L W z hk
+  let m := keyVertex G B C q hs L z hk
+  have hmb : G.Adj m.val b := (W z hk).property.2.2
+  have hbz : G.Adj b z.val := (W z hk).property.2.1
+  have hroute : gradingRoute G B C q hs L W P z = (p'.concat hmb).concat hbz := by
+    simp [gradingRoute, hnp, p', hmb, hbz, b, m]
+    rfl
+  rw [hroute]
+  have hs1 := Walk.support_concat (p'.concat hmb) hbz
+  have hs2 := Walk.support_concat p' hmb
+  change x ∈ ((p'.concat hmb).concat hbz).support ↔
+    (x ∈ p'.support ∨ x = b) ∨ x = z.val
+  calc
+    x ∈ ((p'.concat hmb).concat hbz).support ↔
+        x ∈ (p'.concat hmb).support ∨ x = z.val := by
+      exact (congrArg (List.Mem x) hs1).to_iff.trans (by
+        constructor
+        · intro h
+          rcases List.mem_append.mp h with h | h
+          · exact Or.inl h
+          · exact Or.inr (List.mem_singleton.mp h)
+        · intro h
+          rcases h with h | h
+          · exact List.mem_append.mpr (Or.inl h)
+          · exact List.mem_append.mpr (Or.inr (List.mem_singleton.mpr h)))
+
+    _ ↔ (x ∈ p'.support ∨ x = b) ∨ x = z.val := by
+      apply or_congr _ Iff.rfl
+      exact (congrArg (List.Mem x) hs2).to_iff.trans (by
+        constructor
+        · intro h
+          rcases List.mem_append.mp h with h | h
+          · exact Or.inl h
+          · exact Or.inr (List.mem_singleton.mp h)
+        · intro h
+          rcases h with h | h
+          · exact List.mem_append.mpr (Or.inl h)
+          · exact List.mem_append.mpr (Or.inr (List.mem_singleton.mpr h)))
+
+/-- A keyed route agrees with its fixed prefix through the prefix endpoint. -/
+theorem grading_route_keyed_getVert_prefix (hk : is_keyed G B C q hs z)
+    (i : ℕ) (hi : i ≤ (P.2 z hk).val.length) :
+    (gradingRoute G B C q hs L W P z).getVert i = ((P.2 z hk).val.getVert i).val := by
+  classical
+  let p := (P.2 z hk).val
+  let m := keyVertex G B C q hs L z hk
+  let b := keyWitness G B C q hs L W z hk
+  have hmb : G.Adj m.val b := (W z hk).property.2.2
+  have hbz : G.Adj b z.val := (W z hk).property.2.1
+  have hroute : gradingRoute G B C q hs L W P z =
+      ((p.map (Embedding.induce (C ∪ {q})).toHom).concat hmb).concat hbz := by
+    have hnp : ¬ is_plain G B C q hs z := hk
+    simp [gradingRoute, hnp, keyedRoutePrefix, p, m, b]
+    rfl
+  rw [hroute]
+  have himap : i ≤ (p.map (Embedding.induce (C ∪ {q})).toHom).length := by
+    simpa only [Walk.length_map] using hi
+  have hione : i ≤ ((p.map (Embedding.induce (C ∪ {q})).toHom).concat hmb).length := by
+    rw [Walk.length_concat]
+    omega
+  exact (getVert_concat_of_le _ hbz i hione).trans
+    ((getVert_concat_of_le _ hmb i himap).trans
+      (Walk.getVert_map (Embedding.induce (C ∪ {q})).toHom p i))
+
 end TPerfect.Internal
+end

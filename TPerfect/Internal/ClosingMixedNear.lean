@@ -11,9 +11,12 @@ import TPerfect.Internal.GradingParentDepth
 import TPerfect.Internal.GradingParentKeyFacts
 import TPerfect.Internal.GradingListingFacts
 import TPerfect.Internal.GradingFarLevels
+import TPerfect.Internal.GradingRoutePlain
+import TPerfect.Internal.GradingRouteFacts
 
 /-! The near plain–keyed closing case, the source manuscript. -/
 
+set_option backward.isDefEq.respectTransparency.types false
 public section
 namespace TPerfect.Internal
 open SimpleGraph
@@ -81,19 +84,18 @@ theorem closing_mixed_near_paths {V : Type*} [Fintype V]
     allowed_edge_mixed_target_keyed_near_routes G B C q hs L W P x y hx hy he hnear
   have hxsupp : ∀ z ∈ (gradingRoute G B C q hs L W P x).support, z ∈ C ∪ {q} := by
     intro z hz
-    rw [gradingRoute] at hz
-    simp only [dif_pos hx, Walk.support_concat, List.concat_eq_append,
-      List.mem_append, List.mem_singleton] at hz
-    rcases hz with hz | rfl
+    rcases (grading_route_plain_support_iff G B C q hs L W P x hx z).mp hz with
+      hz | rfl
     · rw [Walk.support_map, List.mem_map] at hz
       obtain ⟨w, _, rfl⟩ := hz
       exact w.property
     · exact Or.inl x.property.1
   have hDsupp : ∀ z ∈ D.support, z ∈ C ∪ {q} := by
     intro z hz
-    simp only [D, Walk.support_concat, List.concat_eq_append,
-      List.mem_append, List.mem_singleton] at hz
-    exact hz.elim (hxsupp z) (fun h => h ▸ Or.inl y.property.1)
+    rcases (mem_support_concat_iff (gradingRoute G B C q hs L W P x)
+      he.1 z).mp hz with hz | hz
+    · exact hxsupp z hz
+    · exact hz ▸ Or.inl y.property.1
   let px := (P.1 x hx).val
   have hpxlen : px.length = t - 1 := by
     rw [(P.1 x hx).property.2,
@@ -107,15 +109,11 @@ theorem closing_mixed_near_paths {V : Type*} [Fintype V]
     have hip : i ≤ px.length := by omega
     have hiplt : i < (P.1 x hx).val.length := by change i < px.length; omega
     have hrouteLen : (gradingRoute G B C q hs L W P x).length = t := by
-      rw [gradingRoute, dif_pos hx, Walk.length_concat, Walk.length_map]
-      change px.length + 1 = t
-      omega
+      exact grading_route_length_plain G B C q hs L W P x hx
     have hiR : i < (gradingRoute G B C q hs L W P x).length := by rw [hrouteLen]; omega
     have hpos : D.getVert i = (px.getVert i).val := by
-      simp only [D, Walk.concat_eq_append, Walk.getVert_append, if_pos hiR]
-      rw [gradingRoute, dif_pos hx, Walk.concat_eq_append, Walk.getVert_append]
-      simp only [Walk.length_map, if_pos hiplt, Walk.getVert_map]
-      rfl
+      exact (getVert_concat_of_le _ he.1 i (Nat.le_of_lt hiR)).trans
+        (grading_route_plain_getVert_prefix G B C q hs L W P x hx i hip)
     have hid := grading_shortest_prefix_depth G C q hs.2.2.2 _ px
       (P.1 x hx).property.2 i hip
     have hless : internalDepth G C q hs.2.2.2 (px.getVert i) < r := by
@@ -137,16 +135,18 @@ theorem closing_mixed_near_paths {V : Type*} [Fintype V]
   obtain ⟨S2, h2, hi2, hlen2, hs2⟩ := closing_attach_near_end hs.1 D hD hiD
     (fun hz => hbcq (hDsupp b hz)) hby.symm hearly
   refine ⟨b, hb, hby, S1, S2, h1, hi1, h2, hi2, ?_, ?_, ?_⟩
-  · rw [hlen1, hlen2]
-    change (r + 1) % 2 ≠ (((gradingRoute G B C q hs L W P x).concat he.1).length + 1) % 2
-    rw [hlenD]
+  · intro heq
+    have hlenD' : D.length = t + 1 := hlenD
+    have heq' : (r + 1) % 2 = (t + 1 + 1) % 2 :=
+      (congrArg (· % 2) hlen1).symm.trans
+        (heq.trans (hlen2.trans
+          (congrArg (fun n => (n + 1) % 2) hlenD')))
     change r + 2 = t at hnear
-    change (r + 1) % 2 ≠ (t + 1 + 1) % 2
     omega
   · intro z hz
-    simp only [S1, Walk.support_concat, List.concat_eq_append,
-      List.mem_append, List.mem_singleton] at hz
-    exact hz.elim (fun h => Or.inl (hRysupp z h)) Or.inr
+    rcases (mem_support_concat_iff Ry hmb z).mp hz with hz | hz
+    · exact Or.inl (hRysupp z hz)
+    · exact Or.inr hz
   · intro z hz
     exact (hs2 z hz).elim (fun h => Or.inl (hDsupp z h)) Or.inr
 

@@ -1,7 +1,7 @@
 module
 public import Mathlib.Combinatorics.SimpleGraph.Metric
 public import Mathlib.Combinatorics.SimpleGraph.Clique
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.WalkDecomp
+import Mathlib.Combinatorics.SimpleGraph.Walk.Decomp
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.Tactic
 

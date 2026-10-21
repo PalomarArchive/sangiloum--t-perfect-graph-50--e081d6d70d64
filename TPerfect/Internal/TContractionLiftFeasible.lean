@@ -2,6 +2,7 @@ module
 import TPerfect.Internal.TContractionFacts
 public import TPerfect.Internal.TContractionLift
 import TPerfect.Internal.TStableClosedWalk
+import TPerfect.Internal.WalkInduceFacts
 import Mathlib.Data.List.Nodup
 
 /-! Feasibility of the literal lift for a contraction at a stable neighborhood. -/
@@ -14,8 +15,10 @@ private theorem deleted_walk_length {V : Type*} [Finite V] (G : SimpleGraph V)
     (u : V) (hs : G.IsIndepSet (G.neighborSet u)) {a b : V} (P : G.Walk a b)
     (hp : ∀ z ∈ P.support, z ≠ u) :
     ((P.induce {z | z ≠ u} hp).map (tContractionDeleteHom G u hs)).length = P.length := by
-  have hl := congrArg Walk.length (Walk.map_induce P hp)
-  simpa only [Walk.length_map] using hl
+  calc
+    ((P.induce {z | z ≠ u} hp).map (tContractionDeleteHom G u hs)).length =
+        (P.induce {z | z ≠ u} hp).length := Walk.length_map _ _
+    _ = P.length := walk_induce_length P _ hp
 
 private theorem deleted_walk_support {V : Type*} [Finite V] (G : SimpleGraph V)
     (u : V) (hs : G.IsIndepSet (G.neighborSet u)) {a b : V} (P : G.Walk a b)
@@ -34,7 +37,7 @@ private theorem lifted_cycle_sum {V : Type*} (G : SimpleGraph V) {v : V}
     (C.support.tail.map y).sum = ∑ z ∈ C.support.toFinset, y z := by
   classical
   have ht : C.support.toFinset = C.support.tail.toFinset := by
-    rw [C.support_eq_cons, List.toFinset_cons]
+    rw [← C.cons_tail_support, List.toFinset_cons]
     exact Finset.insert_eq_of_mem
       (List.mem_toFinset.mpr (C.end_mem_tail_support hc.not_nil))
   rw [ht]
@@ -62,10 +65,15 @@ private theorem lifted_spliced_sum {V : Type*} [Finite V] (G : SimpleGraph V)
   change (((P.concat hb).cons ha).support.tail.map y).sum = _
   simp only [Walk.support_cons, List.tail_cons, Walk.support_concat,
     List.map_concat, List.sum_concat]
-  rw [P.support_eq_cons, List.map_cons, List.sum_cons, ht]
+  have ht' : (P.support.tail.map y).sum =
+      ((P.support.tail.map (Quotient.mk (closedStarSetoid G u))).map x).sum := by
+    simpa only [List.map_tail] using ht
+  rw [← P.cons_tail_support]
+  simp only [List.map_cons, List.map_append, List.map_singleton, List.sum_cons,
+    List.sum_append, List.sum_singleton, List.tail_cons, ht']
   dsimp only [y, tContractionLift]
   rw [if_neg ha.ne.symm, if_pos rfl, haq]
-  simp only [List.map_cons, List.tail_cons, ← List.map_tail]
+  simp
   ring
 
 private theorem lifted_avoiding_sum_le {V : Type*} [Fintype V]
@@ -114,9 +122,9 @@ private theorem lifted_containing_sum_le {V : Type*} [Fintype V]
     have hpn : ¬ p.Nil := Walk.not_nil_of_isCycle_cons hc
     have hb : G.Adj p.penultimate u := p.adj_penultimate hpn
     let P := p.dropLast
-    have heq : p = P.concat hb := (Walk.concat_dropLast p hb).symm
+    have heq : p = P.concat hb := (Walk.concat_dropLast hb).symm
     have hnodup : (P.support.concat u).Nodup := by
-      simpa only [heq, Walk.support_concat] using hp.support_nodup
+      simpa only [heq, Walk.support_concat, List.concat_eq_append] using hp.support_nodup
     have hnot : u ∉ P.support := ((List.nodup_concat _ _).mp hnodup).1
     have havoid : ∀ z ∈ P.support, z ≠ u := by
       intro z hz he
@@ -126,11 +134,14 @@ private theorem lifted_containing_sum_le {V : Type*} [Fintype V]
     let M := (P.induce {z | z ≠ u} havoid).map (tContractionDeleteHom G u hs)
     let D := M.copy rfl (hbq.trans haq.symm)
     have hlD : D.length = P.length := by
-      rw [Walk.length_copy]
-      exact deleted_walk_length G u hs P havoid
+      calc
+        D.length = M.length := Walk.length_copy _ _ _
+        _ = P.length := deleted_walk_length G u hs P havoid
     have hsD : D.support = P.support.map (Quotient.mk (closedStarSetoid G u)) := by
-      rw [Walk.support_copy]
-      exact deleted_walk_support G u hs P havoid
+      calc
+        D.support = M.support := Walk.support_copy _ _ _
+        _ = P.support.map (Quotient.mk (closedStarSetoid G u)) :=
+          deleted_walk_support G u hs P havoid
     have hlC : (p.cons ha).length = P.length + 2 := by
       have hl := congrArg Walk.length heq
       simp only [Walk.length_concat] at hl
@@ -149,7 +160,10 @@ private theorem lifted_containing_sum_le {V : Type*} [Fintype V]
     have hlR : ((p.cons ha).length : ℝ) = (D.length : ℝ) + 2 := by
       exact_mod_cast (hlD ▸ hlC)
     rw [hw]
-    linarith only [hd, hlR]
+    calc
+      (D.support.tail.map x).sum + 1 ≤ ((D.length : ℝ) - 1) / 2 + 1 :=
+        add_le_add_left hd 1
+      _ = (((p.cons ha).length : ℝ) - 1) / 2 := by rw [hlR]; ring
 
 /-- Feasibility in the canonical contraction lifts to feasibility in the original graph. -/
 theorem tContractionLift_mem_tStableSetPolytope {V : Type*} [Fintype V]
@@ -165,11 +179,10 @@ theorem tContractionLift_mem_tStableSetPolytope {V : Type*} [Fintype V]
   rw [← lifted_cycle_sum G C hc]
   by_cases hv : v ∈ C.support
   · have hrot := hc.rotate hv
-    have hl : (C.rotate hv).length = C.length := by
-      rw [Walk.rotate, Walk.length_append, add_comm, ← Walk.length_append, Walk.take_spec]
-    have hw := ((C.support_rotate hv).perm.map (tContractionLift G v hs x)).sum_eq
+    have hl : (C.rotate v hv).length = C.length := Walk.length_rotate C v hv
+    have hw := ((C.support_rotate v hv).perm.map (tContractionLift G v hs x)).sum_eq
     rw [← hw]
-    have hh := lifted_containing_sum_le G v hs x hx (C.rotate hv) hrot (hl.symm ▸ ho)
+    have hh := lifted_containing_sum_le G v hs x hx (C.rotate v hv) hrot (hl.symm ▸ ho)
     simpa only [hl] using hh
   · exact lifted_avoiding_sum_le G v hs x hx C ho (by
       intro z hz he

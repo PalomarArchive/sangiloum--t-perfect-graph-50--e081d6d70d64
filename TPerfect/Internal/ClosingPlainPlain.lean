@@ -6,12 +6,14 @@ import TPerfect.Internal.GradingRouteConcat
 import TPerfect.Internal.GradingParentDepth
 import TPerfect.Internal.GradingRoutePrefix
 import TPerfect.Internal.GradingRouteFacts
+import TPerfect.Internal.GradingRoutePlain
 import TPerfect.Internal.GradingFarLevels
 import TPerfect.Internal.OddClosedWalk
 import Mathlib.Combinatorics.SimpleGraph.Walks.Subwalks
 
 /-! The plain–plain closing paths, the source manuscript. -/
 
+set_option backward.isDefEq.respectTransparency.types false
 public section
 namespace TPerfect.Internal
 open SimpleGraph
@@ -141,10 +143,8 @@ theorem closing_plain_plain_paths {V : Type*} [Fintype V]
       (hz : is_plain G B C q hs z) :
       ∀ x ∈ (gradingRoute G B C q hs L W P z).support, x ∈ C ∪ {q} := by
     intro x hx
-    rw [gradingRoute] at hx
-    simp only [dif_pos hz, Walk.support_concat, List.concat_eq_append,
-      List.mem_append, List.mem_singleton] at hx
-    rcases hx with hx | rfl
+    rcases (grading_route_plain_support_iff G B C q hs L W P z hz x).mp hx with
+      hx | rfl
     · rw [Walk.support_map, List.mem_map] at hx
       obtain ⟨y, _, rfl⟩ := hx
       exact y.property
@@ -168,9 +168,20 @@ theorem closing_plain_plain_paths {V : Type*} [Fintype V]
     have hip : i ≤ p.length := by omega
     have hiplt : i < (P.1 z hz).val.length := by change i < p.length; omega
     have hpos : (gradingRoute G B C q hs L W P z).getVert i = (p.getVert i).val := by
-      rw [gradingRoute, dif_pos hz, Walk.concat_eq_append, Walk.getVert_append]
-      simp only [Walk.length_map, if_pos hiplt, Walk.getVert_map]
-      rfl
+      have he : G.Adj (parentVertex G B C q hs L z hz).val z.val :=
+        (grading_plain_parent_depth_and_no_earlier_neighbor G B C q hs L z hz).1
+      have hroute : gradingRoute G B C q hs L W P z =
+          (p.map (Embedding.induce (C ∪ {q})).toHom).concat he := by
+        simp [gradingRoute, hz, p]
+      rw [hroute]
+      rw [Walk.concat_eq_append]
+      have hget :
+          ((p.map (Embedding.induce (C ∪ {q})).toHom).append
+            (Walk.cons he Walk.nil)).getVert i =
+            (p.map (Embedding.induce (C ∪ {q})).toHom).getVert i := by
+        exact (Walk.getVert_append' _ _ i).trans
+          (if_pos (by simpa only [Walk.length_map] using hip))
+      exact hget.trans (Walk.getVert_map _ _ _)
     rw [hpos]
     exact fun h => hv b hb hbv (p.getVert i)
       (by rw [grading_shortest_prefix_depth G C q hs.2.2.2 _ p

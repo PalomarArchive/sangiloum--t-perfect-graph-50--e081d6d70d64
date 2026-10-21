@@ -1,5 +1,8 @@
 # A Lean proof of the 50-color theorem for t-perfect graphs
 
+[![Lean build and audit](https://github.com/sangiloum/t-perfect-graph-50/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/sangiloum/t-perfect-graph-50/actions/workflows/build.yml)
+[![Comparator and NanoDa](https://github.com/sangiloum/t-perfect-graph-50/actions/workflows/comparator.yml/badge.svg?branch=main)](https://github.com/sangiloum/t-perfect-graph-50/actions/workflows/comparator.yml)
+
 This repository contains [the paper](paper/main.pdf) and Lean proof of Theorem 1.1
 in Sang-il Oum, *Every t-perfect graph is 50-colorable*: every finite
 t-perfect graph is 50-colorable. The exported Lean declaration is
@@ -13,22 +16,54 @@ theorem theoremA [Fintype V] (G : SimpleGraph V)
 `TPerfect.IsTPerfect` defines t-perfection using the stable set polytope and
 the non-negativity, edge, and odd-cycle inequalities. The 229 project modules
 here are the import closure of this theorem. The paper and Lean code present only the 50-color result.
+The bound improves the earlier bounds of 199053 by Chudnovsky, Cook, Davies,
+Oum, and Tan and 186 by Novaković and Weltge. Shepherd's four-color question
+remains open.
 
 ## Build and verify
 
 Install [elan](https://github.com/leanprover/elan), then run:
 
 ```sh
-lake update
 lake exe cache get
-lake build TPerfect.TheoremA
-lake env lean Audit.lean
+lake build TPerfect.TheoremA Challenge Solution
+printf 'import Solution\n#print axioms TPerfect.Palomar.fiftyColor\n' | lake env lean /dev/stdin
+lake comparator --config comparator.json
 ```
 
-The project pins Lean `v4.28.0` in `lean-toolchain` and Mathlib `v4.28.0`
+The project pins Lean `v4.35.0` in `lean-toolchain` and Mathlib `v4.35.0`
 in `lakefile.toml`; `lake-manifest.json` records exact dependency commits.
-The final command checks the declaration and prints its axiom dependencies.
+The `#print axioms` command prints the compared theorem's axiom dependencies.
 The expected axiom list is `[propext, Classical.choice, Quot.sound]`.
+Comparator checks that the Challenge and Solution declarations match and that
+the solution uses only permitted axioms. Its default sandbox requires Linux
+with Bubblewrap.
+
+Two GitHub Actions workflows run on pushes and pull requests to `main`, and
+can also be started manually. **Lean build and audit** builds every project
+module, checks the module layout and submission metadata, and rejects
+nonstandard axioms in the public theorem and every result selected by
+`comparator.json`. **Comparator and NanoDa** checks the Challenge/Solution
+pair inside a Linux sandbox and replays the exported proof in both Lean's
+kernel and the independent NanoDa kernel bundled with the pinned toolchain.
+The workflows use separate project build caches and pinned action revisions.
+GitHub can run these workflows and show badge results once the files are pushed.
+
+To reproduce the extra CI checks locally, use Python 3.11 or newer, install
+`scripts/requirements-ci.txt` in a virtual environment, and run:
+
+```sh
+python scripts/check_project.py
+python scripts/audit_axioms.py
+python scripts/compare.py
+```
+
+The Comparator script requires Linux and Bubblewrap 0.12.0 or newer; CI installs
+the pinned Bubblewrap version using Palomar's checksum-verified installer.
+The metadata check verifies repository consistency and does not replace
+Palomar's full submission validation.
+The manually dispatched **Palomar mechanical preflight** workflow runs Palomar's
+complete pinned verifier against the selected commit before submission.
 
 Mathlib supplies the underlying graph, coloring, and convex geometry APIs.
 This repository contains the proof of the stated 50-color theorem and its
@@ -40,6 +75,21 @@ import closure.
 The [LaTeX source](paper/main.tex) and [BibTeX references](paper/references.bib)
 build the [PDF](paper/main.pdf).
 From the `paper` directory, run `latexmk -pdf main.tex` to rebuild it.
+
+## Palomar submission files
+
+[`Challenge.lean`](Challenge.lean) states the 50-color theorem using only Mathlib
+definitions. Its hypothesis spells out the two polytopes in the definition of
+t-perfection, and its single `sorry` is the deliberate Challenge proof hole.
+[`Solution.lean`](Solution.lean) proves that same statement from the project
+development. [`comparator.json`](comparator.json) selects the theorem for
+comparison, and [`formalization.yaml`](formalization.yaml) records its source,
+scope, authorship, AI use, and review status. These files concern Theorem 1.1
+of the paper only.
+
+Palomar requires a supported Lean toolchain and a public, immutable commit.
+This project uses stable Lean `v4.35.0`. Run the sandboxed Comparator on Linux,
+then commit and push the final snapshot before submitting its full commit SHA.
 
 ## Use of AI tools
 

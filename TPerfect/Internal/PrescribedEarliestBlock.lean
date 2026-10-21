@@ -39,6 +39,7 @@ theorem prescribed_earliest_block {V : Type*} [Fintype V]
   have hfin : (G.induce F).chromaticNumber ≠ ⊤ :=
     ne_top_of_le_ne_top (ENat.coe_ne_top _) (G.induce F).chromaticNumber_le_card
   have hnat : (c + 1).toNat ≤ (G.induce F).chromaticNumber.toNat := by
+    change ((c + 1).toNat : ℕ∞) ≤ (G.induce F).chromaticNumber at hpotential
     simpa only [ENat.toNat_coe] using ENat.toNat_le_toNat hpotential hfin
   have hpos : 0 < (G.induce F).chromaticNumber.toNat := by
     have hcpos : 0 < (c + 1).toNat := by omega

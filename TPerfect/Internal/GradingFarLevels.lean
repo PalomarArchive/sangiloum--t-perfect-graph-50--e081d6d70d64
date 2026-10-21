@@ -22,8 +22,10 @@ theorem grading_internal_ambient_edist_le {V : Type*} [Fintype V]
   calc
     G.edist q v.val ≤ (p'.length : ℕ∞) := G.edist_le p'
     _ = (TPerfect.internalDepth G C q hconn v : ℕ∞) := by
-      simp only [p', SimpleGraph.Walk.length_map, hp]
-      rfl
+      change ((p.map (SimpleGraph.Embedding.induce (C ∪ {q})).toHom).length : ℕ∞) =
+        ((G.induce (C ∪ {q})).dist qU v : ℕ∞)
+      rw [SimpleGraph.Walk.length_map]
+      exact congrArg (fun n : ℕ => (n : ℕ∞)) hp
 
 theorem grading_far_internal_depth_ge_six {V : Type*} [Fintype V]
     (G : SimpleGraph V) (C : Set V) (q : V)

@@ -18,19 +18,26 @@ theorem walk_map_isInduced {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
   rw [Walk.toSubgraph_map]
   exact subgraph_map_isInduced e p.toSubgraph hi
 
+set_option backward.isDefEq.respectTransparency.types false in
 theorem walk_induce_isInduced {V : Type*} {G : SimpleGraph V} {a b : V}
     (p : G.Walk a b) (S : Set V) (hs : ∀ x ∈ p.support, x ∈ S)
     (hi : p.toSubgraph.IsInduced) : (p.induce S hs).toSubgraph.IsInduced := by
   intro x hx y hy hxy
-  have hm : (p.induce S hs).map (Embedding.induce S).toHom = p := Walk.map_induce _ _
+  let Q := p.induce S hs
+  let e : G.induce S ↪g G := Embedding.induce S
+  have hto : Q.toSubgraph.map e.toHom = p.toSubgraph := by
+    calc
+      Q.toSubgraph.map e.toHom = (Q.map e.toHom).toSubgraph :=
+        (Walk.toSubgraph_map e.toHom Q).symm
+      _ = p.toSubgraph := congrArg Walk.toSubgraph (Walk.map_induce p hs)
   have hx' : x.val ∈ p.toSubgraph.verts := by
-    rw [← hm, Walk.toSubgraph_map]
+    rw [← hto, Subgraph.map_verts]
     exact ⟨x, hx, rfl⟩
   have hy' : y.val ∈ p.toSubgraph.verts := by
-    rw [← hm, Walk.toSubgraph_map]
+    rw [← hto, Subgraph.map_verts]
     exact ⟨y, hy, rfl⟩
   have hh := hi hx' hy' hxy
-  rw [← hm, Walk.toSubgraph_map] at hh
+  rw [← hto, Subgraph.map_adj] at hh
   obtain ⟨v,w,hvw,hv,hw⟩ := hh
   have hv' : v = x := Subtype.ext hv
   have hw' : w = y := Subtype.ext hw

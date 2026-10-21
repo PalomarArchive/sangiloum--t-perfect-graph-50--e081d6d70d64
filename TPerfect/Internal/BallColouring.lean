@@ -50,7 +50,7 @@ theorem chromaticNumber_le_max_two_of_ball_parity_indep {V : Type*} [Fintype V]
         exact c.valid (v := ⟨x.val, hx⟩) (w := ⟨y.val, hy⟩) hadj
           (Option.some.inj heq)
       · by_cases hyI : y.val ∈ I
-        · exact False.elim (hsep y.val hyI x.val hx (G.symm hadj))
+        · exact False.elim (hsep y.val hyI x.val hx hadj.symm)
         · simp only [colour, dif_pos hx, dif_neg hy, if_neg hyI,
             ne_eq, Option.some_ne_none, not_false_eq_true]
       · by_cases hxI : x.val ∈ I

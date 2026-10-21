@@ -2,6 +2,7 @@ module
 public import TPerfect.TContraction
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
 import TPerfect.Internal.TContractionFacts
+import TPerfect.Internal.WalkInduceFacts
 import Mathlib.Data.List.Nodup
 public section
 namespace TPerfect.Internal
@@ -16,13 +17,22 @@ theorem tContraction_path_avoiding_center {V : Type*} [Finite V] (G : SimpleGrap
   let I := P.induce {x | x ≠ u} havoid
   let f := tContractionDeleteHom G u hs
   refine ⟨I.map f, ?_, ?_⟩
-  · rw [Walk.length_map]
-    simpa only [Walk.length_map] using congrArg Walk.length (Walk.map_induce P havoid)
-  · rw [Walk.support_map]
-    change I.support.map ((Quotient.mk (closedStarSetoid G u)) ∘ Subtype.val) = _
-    rw [← List.map_map]
-    congr 1
-    simpa only [Walk.support_map] using congrArg Walk.support (Walk.map_induce P havoid)
+  · calc
+      (I.map f).length = I.length := Walk.length_map f I
+      _ = P.length := walk_induce_length P _ havoid
+  · have hP : I.support.map Subtype.val = P.support := by
+      calc
+        I.support.map Subtype.val =
+            (I.map (Embedding.induce {x | x ≠ u}).toHom).support := by
+          simpa [Embedding.induce, Embedding.coe_toHom] using
+            (Walk.support_map (Embedding.induce {x | x ≠ u}).toHom I).symm
+        _ = P.support := congrArg Walk.support (Walk.map_induce P havoid)
+    calc
+      (I.map f).support = I.support.map f := Walk.support_map f I
+      _ = I.support.map ((Quotient.mk (closedStarSetoid G u)) ∘ Subtype.val) := by
+        simp [f, List.map_congr_left]
+      _ = P.support.map (Quotient.mk (closedStarSetoid G u)) := by
+        rw [← List.map_map, hP]
 
 /-- Remove the two edges incident with an internal path vertex, then map the
 remaining pieces to the actual quotient, joining their identified endpoints. -/
@@ -40,15 +50,16 @@ theorem tContraction_internal_path {V : Type*} [Finite V] (G : SimpleGraph V) (u
   have hRu := R.adj_snd hRn
   let L' := L.dropLast
   let R' := R.tail
-  have heL : L'.concat hLu = L := Walk.concat_dropLast L hLu
+  have heL : L'.concat hLu = L := Walk.concat_dropLast hLu
   have hspL : L.support = L'.support.concat u :=
-    (congrArg Walk.support heL).symm.trans (Walk.support_concat L' hLu)
+    (congrArg Walk.support heL).symm.trans (by
+      simpa only [List.concat_eq_append] using Walk.support_concat L' hLu)
   have havL : ∀ x ∈ L'.support, x ≠ u := by
     have hn := (List.nodup_concat _ _).mp (hspL ▸ hL.support_nodup)
     exact fun x hx heq => hn.1 (heq ▸ hx)
   have havR : ∀ x ∈ R'.support, x ≠ u := by
     have hn := hR.support_nodup
-    rw [R.support_eq_cons] at hn
+    rw [← R.cons_tail_support] at hn
     intro x hx heq
     have hx' : x ∈ R.tail.support := hx
     rw [R.support_tail_of_not_nil hRn] at hx'
@@ -97,7 +108,7 @@ theorem tContraction_internal_path {V : Type*} [Finite V] (G : SimpleGraph V) (u
           exact List.mem_map.mpr ⟨x, hx, rfl⟩
         · have heq : x = u := List.mem_singleton.mp hx
           exact heq ▸ hcenter
-      · rw [R.support_eq_cons, List.mem_cons] at hx
+      · rw [← R.cons_tail_support, List.mem_cons] at hx
         rcases hx with rfl | hx
         · exact hcenter
         · apply (Walk.mem_support_append_iff _ _).mpr

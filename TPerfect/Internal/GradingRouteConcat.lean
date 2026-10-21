@@ -9,6 +9,31 @@ namespace TPerfect.Internal
 
 open SimpleGraph
 
+/-- Membership in the support after appending one edge. -/
+theorem mem_support_concat_iff {V : Type*} {G : SimpleGraph V}
+    {u v w : V} (p : G.Walk u v) (h : G.Adj v w) (x : V) :
+    x ∈ (p.concat h).support ↔ x ∈ p.support ∨ x = w := by
+  have hs := congrArg (List.Mem x) (Walk.support_concat p h)
+  constructor
+  · intro hx
+    rcases List.mem_append.mp (hs.mp hx) with ha | hb
+    · exact Or.inl ha
+    · exact Or.inr (List.mem_singleton.mp hb)
+  · intro hx
+    apply hs.mpr
+    apply List.mem_append.mpr
+    rcases hx with ha | hb
+    · exact Or.inl ha
+    · exact Or.inr (List.mem_singleton.mpr hb)
+
+/-- Appending an edge preserves vertices through the end of the original walk. -/
+theorem getVert_concat_of_le {V : Type*} {G : SimpleGraph V}
+    {u v w : V} (p : G.Walk u v) (h : G.Adj v w) (i : ℕ)
+    (hi : i ≤ p.length) :
+    (p.concat h).getVert i = p.getVert i := by
+  rw [Walk.concat_eq_append]
+  exact (Walk.getVert_append' p (Walk.cons h Walk.nil) i).trans (if_pos hi)
+
 /-- Appending a fresh vertex whose only prefix neighbour is the endpoint preserves
 both the path property and inducedness of the walk's subgraph. -/
 theorem isPath_and_isInduced_concat_of_no_chord {V : Type*} {G : SimpleGraph V}

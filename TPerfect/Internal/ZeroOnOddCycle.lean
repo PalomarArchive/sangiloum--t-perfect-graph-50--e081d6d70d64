@@ -58,16 +58,16 @@ theorem odd_cycle_sum_le_of_zero
     {z : V} (hz : z ∈ C.support) (hzero : f z = 0) :
     (∑ w ∈ C.support.toFinset, f w) ≤ ((C.length : ℝ) - 1) / 2 := by
   classical
-  let D := C.rotate hz
+  let D := C.rotate z hz
   have hD : D.IsCycle := hC.rotate hz
   have hlen : D.length = C.length := by
-    have h := (C.support_rotate hz).perm.length_eq
+    have h := (C.support_rotate z hz).perm.length_eq
     simp only [List.length_tail, SimpleGraph.Walk.length_support, Nat.add_sub_cancel] at h
     exact h
   have hsupp : D.support.toFinset = C.support.toFinset := by
     ext w
     simp only [List.mem_toFinset]
-    exact C.mem_support_rotate_iff hz
+    exact C.mem_support_rotate_iff z hz
   obtain ⟨k, hk⟩ := hodd
   have hbound := zero_root_cycle_sum_bound G f hedge D hD k (by omega) hzero
   rw [hsupp] at hbound

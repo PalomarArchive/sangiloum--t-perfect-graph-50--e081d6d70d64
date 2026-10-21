@@ -10,6 +10,7 @@ import Lean.Elab.Tactic.Omega
 /-! Plain routes in the Routes lemma (the source manuscript).
 Every result uses the actual route with the fixed supplied prefix family. -/
 
+set_option backward.isDefEq.respectTransparency.types false
 public section
 namespace TPerfect.Internal
 
@@ -78,9 +79,7 @@ theorem grading_route_plain_support_depth_le (hp : is_plain G B C q hs z)
     internalDepth G C q hs.2.2.2 x ≤
       internalDepth G C q hs.2.2.2 ⟨z.val, Or.inl z.property.1⟩ - 1 := by
   classical
-  rw [gradingRoute] at hx
-  simp only [dif_pos hp, Walk.support_concat, List.concat_eq_append,
-    List.mem_append, List.mem_singleton] at hx
+  simp [gradingRoute, hp, Walk.support_concat] at hx
   have hxprefix := hx.resolve_right hxz
   have hd := grading_shortest_prefix_support_depth_le G C q hs.2.2.2
     (parentVertex G B C q hs L z hp) (P.1 z hp).val (P.1 z hp).property.2 x hxprefix
@@ -97,12 +96,13 @@ theorem grading_route_plain_support_index_le (hp : is_plain G B C q hs z)
   let p := (P.1 z hp).val
   let m := parentVertex G B C q hs L z hp
   have hlen : p.length = internalDepth G C q hs.2.2.2 m := (P.1 z hp).property.2
-  rw [gradingRoute] at hi
-  simp only [dif_pos hp, Walk.support_concat, List.concat_eq_append,
-    List.mem_append, List.mem_singleton] at hi
+  simp [gradingRoute, hp, Walk.support_concat] at hi
   have hiprefix := hi.resolve_right hiz
-  rw [Walk.support_map, List.mem_map] at hiprefix
-  obtain ⟨v, hv, hvi⟩ := hiprefix
+  let e : (G.induce (C ∪ {q})) ↪g G := Embedding.induce (C ∪ {q})
+  have hiprefix' : (L.enumeration i).val.val ∈ p.support.map e.toHom := by
+    rw [← Walk.support_map e.toHom p]
+    exact hiprefix
+  obtain ⟨v, hv, hvi⟩ := List.mem_map.mp hiprefix'
   have heq : v = (L.enumeration i).val := Subtype.ext hvi
   subst v
   obtain ⟨j, hj, hjlen⟩ := Walk.mem_support_iff_exists_getVert.mp hv
@@ -136,9 +136,7 @@ theorem grading_route_plain_support_listed (hp : is_plain G B C q hs z)
         internalDepth G C q hs.2.2.2 ⟨z.val, Or.inl z.property.1⟩ - 1 := by
   classical
   have hxprefix : x ∈ ((P.1 z hp).val.map (Embedding.induce (C ∪ {q})).toHom).support := by
-    rw [gradingRoute] at hx
-    simp only [dif_pos hp, Walk.support_concat, List.concat_eq_append,
-      List.mem_append, List.mem_singleton] at hx
+    simp [gradingRoute, hp, Walk.support_concat] at hx
     exact hx.resolve_right hxz
   rw [Walk.support_map, List.mem_map] at hxprefix
   obtain ⟨v, hv, hvx⟩ := hxprefix
@@ -167,5 +165,48 @@ theorem grading_route_plain_no_neighbor_of_depth_le (hp : is_plain G B C q hs z)
       internalDepth G C q hs.2.2.2 ⟨z.val, Or.inl z.property.1⟩ - 2) :
     ¬ G.Adj x.val z.val :=
   (grading_plain_parent_depth_and_no_earlier_neighbor G B C q hs L z hp).2.2 x hx
+
+/-- The support of a plain route is its prefix and final vertex. -/
+theorem grading_route_plain_support_iff (hp : is_plain G B C q hs z) (x : V) :
+    x ∈ (gradingRoute G B C q hs L W P z).support ↔
+      x ∈ ((P.1 z hp).val.map (Embedding.induce (C ∪ {q})).toHom).support ∨
+        x = z.val := by
+  classical
+  let p' := (P.1 z hp).val.map (Embedding.induce (C ∪ {q})).toHom
+  have hpar : G.Adj (parentVertex G B C q hs L z hp).val z.val := by
+    obtain ⟨i, hi, he⟩ := (parent_vertex_characterization G B C q hs L z hp _).mp rfl
+    exact he ▸ hi.1
+  have hroute : gradingRoute G B C q hs L W P z = p'.concat hpar := by
+    simp [gradingRoute, hp, p', hpar]
+  rw [hroute]
+  have hsupp := Walk.support_concat p' hpar
+  change x ∈ (p'.concat hpar).support ↔ x ∈ p'.support ∨ x = z.val
+  exact (congrArg (List.Mem x) hsupp).to_iff.trans (by
+    constructor
+    · intro h
+      rcases List.mem_append.mp h with h | h
+      · exact Or.inl h
+      · exact Or.inr (List.mem_singleton.mp h)
+    · intro h
+      rcases h with h | h
+      · exact List.mem_append.mpr (Or.inl h)
+      · exact List.mem_append.mpr (Or.inr (List.mem_singleton.mpr h)))
+
+/-- A plain route agrees with its fixed prefix up to the prefix endpoint. -/
+theorem grading_route_plain_getVert_prefix (hp : is_plain G B C q hs z)
+    (i : ℕ) (hi : i ≤ (P.1 z hp).val.length) :
+    (gradingRoute G B C q hs L W P z).getVert i = ((P.1 z hp).val.getVert i).val := by
+  classical
+  let p := (P.1 z hp).val
+  have he : G.Adj (parentVertex G B C q hs L z hp).val z.val :=
+    (grading_plain_parent_depth_and_no_earlier_neighbor G B C q hs L z hp).1
+  have hroute : gradingRoute G B C q hs L W P z =
+      (p.map (Embedding.induce (C ∪ {q})).toHom).concat he := by
+    simp [gradingRoute, hp, p]
+  rw [hroute]
+  have himap : i ≤ (p.map (Embedding.induce (C ∪ {q})).toHom).length := by
+    simpa only [Walk.length_map] using hi
+  exact (getVert_concat_of_le _ he i himap).trans
+    (Walk.getVert_map (Embedding.induce (C ∪ {q})).toHom p i)
 
 end TPerfect.Internal

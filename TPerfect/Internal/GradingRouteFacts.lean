@@ -7,6 +7,7 @@ import Lean.Elab.Tactic.Omega
 
 /-! Exact length and parity formulas for every permitted fixed route choice. -/
 
+set_option backward.isDefEq.respectTransparency.types false
 public section
 namespace TPerfect.Internal
 
@@ -25,19 +26,28 @@ theorem grading_route_length_plain (hp : is_plain G B C q hs z) :
   have ht : 6 ≤ internalDepth G C q hs.2.2.2 ⟨z.val, Or.inl z.property.1⟩ :=
     grading_far_internal_depth_ge_six G C q hs.2.2.2
       ⟨z.val, z.property.1, not_le.mpr z.property.2⟩
-  rw [gradingRoute]
-  simp only [dif_pos hp, SimpleGraph.Walk.length_concat, SimpleGraph.Walk.length_map]
-  rw [(P.1 z hp).property.2,
+  have hmap := SimpleGraph.Walk.length_map
+    (SimpleGraph.Embedding.induce (C ∪ {q}) : (G.induce (C ∪ {q})) ↪g G).toHom
+    (P.1 z hp).val
+  have hlen : (gradingRoute G B C q hs L W P z).length =
+      (P.1 z hp).val.length + 1 := by
+    simpa [gradingRoute, hp] using congrArg (fun n : ℕ => n + 1) hmap
+  rw [hlen, (P.1 z hp).property.2,
     (grading_plain_parent_depth_and_no_earlier_neighbor G B C q hs L z hp).2.1]
   omega
 
 theorem grading_route_length_keyed (hk : is_keyed G B C q hs z) :
     (gradingRoute G B C q hs L W P z).length = keyDepth G B C q hs L z hk + 2 := by
   classical
-  rw [gradingRoute]
-  simp only [dif_neg hk, SimpleGraph.Walk.length_concat, SimpleGraph.Walk.length_map]
-  change (P.2 z hk).val.length + 1 + 1 = keyDepth G B C q hs L z hk + 2
-  rw [(P.2 z hk).property.2]
+  have hnp : ¬ is_plain G B C q hs z := hk
+  have hmap := SimpleGraph.Walk.length_map
+    (SimpleGraph.Embedding.induce (C ∪ {q}) : (G.induce (C ∪ {q})) ↪g G).toHom
+    (P.2 z hk).val
+  have hlen : (gradingRoute G B C q hs L W P z).length =
+      (P.2 z hk).val.length + 2 := by
+    simpa [gradingRoute, hnp, keyedRoutePrefix, Nat.add_assoc] using
+      congrArg (fun n : ℕ => n + 2) hmap
+  rw [hlen, (P.2 z hk).property.2]
   rfl
 
 theorem grading_route_parity_plain (hp : is_plain G B C q hs z) :

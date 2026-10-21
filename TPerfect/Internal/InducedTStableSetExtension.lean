@@ -58,10 +58,11 @@ theorem tStableSetPolytope_zeroExtension_induce
     have hD : D.IsCycle := by
       apply (SimpleGraph.Walk.map_isCycle_iff_of_injective
         (f := (SimpleGraph.Embedding.induce W).toHom) Subtype.val_injective).mp
-      simpa only [hmap] using hC
+      rw [hmap]
+      exact hC
     have hlen : D.length = C.length := by
       have h := congrArg SimpleGraph.Walk.length hmap
-      simpa only [SimpleGraph.Walk.length_map] using h
+      exact (SimpleGraph.Walk.length_map _ _).symm.trans h
     have hbound := hcycle _ D hD (by simpa only [hlen] using hodd)
     have hs : C.support.toFinset = D.support.toFinset.image Subtype.val := by
       have heq : (D.map (SimpleGraph.Embedding.induce W).toHom).support = C.support :=

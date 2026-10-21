@@ -92,7 +92,11 @@ theorem prescribed_retained_connector {V : Type*} [Fintype V]
     intro y hy ha
     obtain ⟨i, hi, hil⟩ := Walk.mem_support_iff_exists_getVert.mp hy
     have hi' : (p.getVert i).val = y := by
-      simpa only [T, Walk.getVert_map] using hi
+      have hi0 : T.getVert i = (p.getVert i).val := by
+        change (p.map (Embedding.induce U).toHom).getVert i = _
+        rw [Walk.getVert_map]
+        simp [Embedding.coe_toHom, Embedding.induce, Embedding.comap_apply]
+      exact hi0.symm.trans hi
     have ha' : (G.induce U).Adj a (p.getVert i) := by
       change G.Adj qhat (p.getVert i).val
       rw [hi']

@@ -107,7 +107,12 @@ theorem closing_ordered_construction_v2 {V : Type*} [Fintype V]
     exact (hsep (choice 4) i (choice i.castSucc)).2 x hi hx0 hxl y hy hy0 hyl
   have hcycle := closing_append_isCycle_and_isInduced old (R (choice 4))
     hp.1 (hR _).1 hp.2 (hR _).2 hne hnon hinter hnocross
-  simpa [old, K, Walk.append_assoc] using hcycle
+  have hK4 : K 4 (choice 4) = R (choice 4) := by rfl
+  have hK0 : K 0 (choice 0) = Q 0 (choice 0) := by rfl
+  have hK1 : K 1 (choice 1) = Q 1 (choice 1) := by rfl
+  have hK2 : K 2 (choice 2) = Q 2 (choice 2) := by rfl
+  have hK3 : K 3 (choice 3) = Q 3 (choice 3) := by rfl
+  simpa only [hK0, hK1, hK2, hK3, hK4, old, Walk.append_assoc] using hcycle
 
 end TPerfect.Internal
 end

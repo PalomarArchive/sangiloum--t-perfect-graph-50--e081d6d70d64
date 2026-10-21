@@ -67,13 +67,13 @@ theorem rope_three_arc_parity
     obtain ⟨x1, y1, h1⟩ := hp 4
     refine ⟨![y1, 0, x0, y0, x1], ?_⟩
     norm_num [Finset.sum_filter, Fin.sum_univ_succ]
-    exact ⟨hodd 1, h0, by simpa only [Nat.add_comm] using h1⟩
+    exact ⟨hodd 1, h0, by simpa [Nat.add_comm] using h1⟩
   · -- Anchors 1, 3, 4.
     obtain ⟨x0, y0, h0⟩ := hp 1
     obtain ⟨x1, y1, h1⟩ := hp 4
     refine ⟨![y1, x0, y0, 0, x1], ?_⟩
     norm_num [Finset.sum_filter, Fin.sum_univ_succ]
-    exact ⟨h0, hodd 3, by simpa only [Nat.add_comm] using h1⟩
+    exact ⟨h0, hodd 3, by simpa [Nat.add_comm] using h1⟩
   · -- Anchors 2, 3, 4.
     refine ⟨![0, 0, 0, 0, 0], ?_⟩
     norm_num [Finset.sum_filter, Fin.sum_univ_succ]

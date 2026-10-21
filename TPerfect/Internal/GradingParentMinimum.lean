@@ -30,6 +30,7 @@ theorem parent_index_existsUnique {V : Type*} [Fintype V]
     change internalDepth G C q hs.2.2.2 v = internalDepth G C q hs.2.2.2 zU - 1 at he
     omega
   refine ⟨L.enumeration.symm ⟨v, hvd⟩, ?_⟩
+  change G.Adj v.val z.val at hv
   simpa only [Equiv.apply_symm_apply] using hv
 
 

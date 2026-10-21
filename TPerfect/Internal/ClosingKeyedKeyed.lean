@@ -12,6 +12,7 @@ import TPerfect.Internal.GradingRouteFacts
 
 /-! The keyed–keyed closing paths, the source manuscript. -/
 
+set_option backward.isDefEq.respectTransparency.types false
 public section
 namespace TPerfect.Internal
 open SimpleGraph
@@ -137,16 +138,23 @@ private theorem closing_keyed_keyed_ordered {V : Type*} [Fintype V]
       hfreshAu hzb hno
     refine ⟨b, z, hb, hz, hbz, hbv, hzu, Av, Au.concat hzb,
       hAv, hAvi, hS2, hS2i, ?_, ?_, ?_⟩
-    · rw [hAvlen, Walk.length_concat, hAulen]
+    · intro heq
+      have hlenAv : Av.length = keyDepth G B C q hs L v hv + 1 := hAvlen
+      have hlenAu' : Au.length = keyDepth G B C q hs L u hu + 1 := hAulen
+      have hlenAu : (Au.concat hzb).length = Au.length + 1 :=
+        Walk.length_concat Au hzb
+      have heq' : (keyDepth G B C q hs L v hv + 1) % 2 =
+          (keyDepth G B C q hs L u hu + 1 + 1) % 2 :=
+        (congrArg (· % 2) hlenAv).symm.trans
+          (heq.trans ((congrArg (· % 2) hlenAu).trans
+            (congrArg (fun n => (n + 1) % 2) hlenAu')))
       omega
     · intro x hx
       rcases hAvsupp x hx with hx | rfl
       · exact Or.inl hx
       · exact Or.inr (Set.mem_insert b {z})
     · intro x hx
-      simp only [Walk.support_concat, List.concat_eq_append, List.mem_append,
-        List.mem_singleton] at hx
-      rcases hx with hx | rfl
+      rcases (mem_support_concat_iff Au hzb x).mp hx with hx | rfl
       · rcases hAusupp x hx with hx | rfl
         · exact Or.inl hx
         · exact Or.inr (Set.mem_insert_of_mem b (Set.mem_singleton z))
@@ -156,32 +164,44 @@ private theorem closing_keyed_keyed_ordered {V : Type*} [Fintype V]
       allowed_edge_keyed_keyed_routes G B C q hs L W P u v hu hv he
     have hDsupp : ∀ x ∈ D.support, x ∈ C ∪ {q} ∨ x = z := by
       intro x hx
-      simp only [D, gradingRoute, dif_neg hu, Walk.support_concat, List.concat_eq_append,
-        List.mem_append, List.mem_singleton] at hx
-      rcases hx with ((hx | hx) | rfl) | rfl
-      · rw [Walk.support_map, List.mem_map] at hx
-        obtain ⟨y, _, rfl⟩ := hx
-        exact Or.inl y.property
-      · exact Or.inr hx
-      · exact Or.inl (Or.inl u.property.1)
+      rcases (mem_support_concat_iff (gradingRoute G B C q hs L W P u)
+        he.1 x).mp hx with hx | rfl
+      · rcases (grading_route_keyed_support_iff G B C q hs L W P u hu x).mp hx with
+          (hx | hx) | rfl
+        · rw [Walk.support_map, List.mem_map] at hx
+          obtain ⟨y, _, rfl⟩ := hx
+          exact Or.inl y.property
+        · exact Or.inr hx
+        · exact Or.inl (Or.inl u.property.1)
       · exact Or.inl (Or.inl v.property.1)
     have hfreshD : b ∉ D.support := by
       intro hx
       exact (hDsupp b hx).elim hbcq hbz
     have hno : ∀ x ∈ D.support, G.Adj x b → x = v.val := by
       intro x hx hxb
-      simp only [D, gradingRoute, dif_neg hu, Walk.support_concat, List.concat_eq_append,
-        List.mem_append, List.mem_singleton] at hx
-      rcases hx with ((hx | rfl) | rfl) | hx
-      · exact (hnoprefix x hx hxb).elim
-      · exact (hzb hxb).elim
-      · exact (hnobu hxb.symm).elim
+      rcases (mem_support_concat_iff (gradingRoute G B C q hs L W P u)
+        he.1 x).mp hx with hx | hx
+      · rcases (grading_route_keyed_support_iff G B C q hs L W P u hu x).mp hx with
+          (hx | hx) | hx
+        · exact (hnoprefix x hx hxb).elim
+        · have hxz : x = z := hx
+          exact (hzb (hxz ▸ hxb)).elim
+        · exact (hnobu (hx ▸ hxb).symm).elim
       · exact hx
     obtain ⟨hS2, hS2i⟩ := isPath_and_isInduced_concat_of_no_chord D hD hDi
       hfreshD hbv.symm hno
     refine ⟨b, z, hb, hz, hbz, hbv, hzu, Av, D.concat hbv.symm,
       hAv, hAvi, hS2, hS2i, ?_, ?_, ?_⟩
-    · rw [hAvlen, Walk.length_concat, hDlen]
+    · intro heq
+      have hlenAv : Av.length = keyDepth G B C q hs L v hv + 1 := hAvlen
+      have hlenD' : D.length = keyDepth G B C q hs L u hu + 3 := hDlen
+      have hlenD : (D.concat hbv.symm).length = D.length + 1 :=
+        Walk.length_concat D hbv.symm
+      have heq' : (keyDepth G B C q hs L v hv + 1) % 2 =
+          (keyDepth G B C q hs L u hu + 3 + 1) % 2 :=
+        (congrArg (· % 2) hlenAv).symm.trans
+          (heq.trans ((congrArg (· % 2) hlenD).trans
+            (congrArg (fun n => (n + 1) % 2) hlenD')))
       omega
     · intro x hx
       rcases hAvsupp x hx with hx | rfl

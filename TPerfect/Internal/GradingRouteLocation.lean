@@ -5,10 +5,13 @@ public import TPerfect.GradingLater
 public import TPerfect.GradingRetainedCover
 public import TPerfect.ClosedBall
 import TPerfect.Internal.GradingFarLevels
+import TPerfect.Internal.GradingRoutePlain
+import TPerfect.Internal.GradingRouteKeyed
 import Lean.Elab.Tactic.Omega
 
 /-! The location of the fixed route, the source manuscript. -/
 
+set_option backward.isDefEq.respectTransparency.types false
 public section
 namespace TPerfect.Internal
 
@@ -59,9 +62,7 @@ theorem grading_route_location {V : Type*} [Fintype V]
     · intro _
       apply Set.eq_empty_iff_forall_notMem.mpr
       rintro x ⟨hx, houtside⟩
-      rw [gradingRoute] at hx
-      simp only [dif_pos hp, SimpleGraph.Walk.support_concat, List.concat_eq_append,
-        List.mem_append, List.mem_singleton] at hx
+      have hx := (grading_route_plain_support_iff G B C q hs L W P z hp x).mp hx
       rcases hx with hx | rfl
       · rw [SimpleGraph.Walk.support_map, List.mem_map] at hx
         obtain ⟨v, _, rfl⟩ := hx
@@ -97,8 +98,8 @@ theorem grading_route_location {V : Type*} [Fintype V]
         x ∈ ((keyedRoutePrefix G B C q hs L P z hk).map
           (SimpleGraph.Embedding.induce (C ∪ {q})).toHom).support ∨
         x = keyWitness G B C q hs L W z hk ∨ x = z.val := by
-      simp only [gradingRoute, dif_neg hk, SimpleGraph.Walk.support_concat,
-        List.concat_eq_append, List.mem_append, List.mem_singleton, keyWitness, or_assoc]
+      simpa only [or_assoc] using
+        (grading_route_keyed_support_iff G B C q hs L W P z hk x)
     refine ⟨?_, fun hp' => False.elim (hk hp'), ?_⟩
     · apply Set.eq_empty_iff_forall_notMem.mpr
       rintro x ⟨hx, w, rfl, hw⟩

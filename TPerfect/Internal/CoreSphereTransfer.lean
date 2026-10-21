@@ -23,8 +23,8 @@ theorem core_component_edist_eq {V : Type*} (G : SimpleGraph V)
       exact (SimpleGraph.ConnectedComponent.sound (p.takeUntil y hy).reachable).symm.trans
         v.property
     have hlen : (p.induce C.supp hs).length = p.length := by
-      rw [← SimpleGraph.Walk.length_map
-        (SimpleGraph.Embedding.induce C.supp).toHom (p.induce C.supp hs), SimpleGraph.Walk.map_induce]
+      exact (SimpleGraph.Walk.length_map _ _).symm.trans
+        (congrArg SimpleGraph.Walk.length (SimpleGraph.Walk.map_induce p hs))
     calc
       C.toSimpleGraph.edist v x ≤ ((p.induce C.supp hs).length : ℕ∞) :=
         SimpleGraph.edist_le (p.induce C.supp hs)

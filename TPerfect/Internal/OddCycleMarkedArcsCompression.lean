@@ -22,10 +22,10 @@ private theorem same_rim_cycle {V : Type*} [Finite V] {G : SimpleGraph V} {a b :
     have := hc.three_le_length
     omega
   have htailC : C.support.toFinset = C.support.tail.toFinset := by
-    rw [C.support_eq_cons, List.toFinset_cons]
+    rw [← C.cons_tail_support, List.toFinset_cons]
     exact Finset.insert_eq_of_mem (List.mem_toFinset.mpr (C.end_mem_tail_support hc.not_nil))
   have htailD : D.support.toFinset = D.support.tail.toFinset := by
-    rw [D.support_eq_cons, List.toFinset_cons]
+    rw [← D.cons_tail_support, List.toFinset_cons]
     exact Finset.insert_eq_of_mem (List.mem_toFinset.mpr (D.end_mem_tail_support hdn))
   have hsets : D.support.toFinset = C.support.toFinset := by
     ext x

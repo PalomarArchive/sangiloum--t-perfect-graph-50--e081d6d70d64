@@ -53,13 +53,21 @@ theorem sphere_rope_single_hub_v2 {V : Type w} [Fintype V]
   have hCI : CI = C.induce R (fun x hx => hx) := by
     apply Walk.map_injective_of_injective (f := (Embedding.induce R).toHom) Subtype.val_injective
     simp only [CI,AI,BI,DI,C,Walk.map_append,Walk.map_induce]
+    rfl
   have hcI : CI.IsCycle := by rw [hCI]; exact walk_induce_isCycle C R _ hcy
   have hiI : CI.toSubgraph.IsInduced := by rw [hCI]; exact walk_induce_isInduced C R _ hind
   have hfullI (r : R) : r ∈ CI.support := by
     have hm : CI.map (Embedding.induce R).toHom = C := by rw [hCI,Walk.map_induce]
     have hr := r.property
     change r.val ∈ C.support at hr
-    rw [← hm,Walk.support_map,List.mem_map] at hr
+    have hmapSupport : CI.support.map Subtype.val = C.support := by
+      calc
+        CI.support.map Subtype.val =
+            (CI.map (Embedding.induce R).toHom).support := by
+          simpa [Embedding.coe_toHom, Embedding.induce, Embedding.comap_apply] using
+            (Walk.support_map (Embedding.induce R : H.induce R ↪g H).toHom CI).symm
+        _ = C.support := congrArg Walk.support hm
+    rw [← hmapSupport, List.mem_map] at hr
     obtain ⟨s,hs,he⟩ := hr
     exact (Subtype.ext he) ▸ hs
   let A' := AI.map e.toHom

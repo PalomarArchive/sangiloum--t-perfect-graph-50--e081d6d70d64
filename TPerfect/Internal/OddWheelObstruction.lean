@@ -44,7 +44,7 @@ private theorem independent_rim_sum_le {V : Type*} (G : SimpleGraph V)
     split_ifs <;> simp_all
   have hb := cyclic_indicator_sum_le n k hn a ha
   have hcard : (Finset.univ.filter (fun i : Fin n => f i ∈ S)).card ≤ k := by
-    simpa only [a, Finset.sum_boole] using hb
+    simpa [a, Finset.sum_boole] using hb
   rw [Finset.sum_boole]
   exact_mod_cast hcard
 

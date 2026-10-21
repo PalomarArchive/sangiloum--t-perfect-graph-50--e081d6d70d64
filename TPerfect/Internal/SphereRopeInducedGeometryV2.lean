@@ -51,8 +51,16 @@ theorem sphere_rope_induced_geometry_v2 {V : Type w} [Fintype V]
   let C' := A'.append (B'.append D')
   have hmap : C'.map (Embedding.induce S).toHom = C := by
     simp only [C',A',B',D',C,Walk.map_append,Walk.map_induce]
+    rfl
+  have hmapSupport : C'.support.map Subtype.val = C.support := by
+    calc
+      C'.support.map Subtype.val =
+          (C'.map (Embedding.induce S).toHom).support := by
+        simpa [Embedding.coe_toHom, Embedding.induce, Embedding.comap_apply] using
+          (Walk.support_map (Embedding.induce S : H ↪g G).toHom C').symm
+      _ = C.support := congrArg Walk.support hmap
   have hsupport (x : S) : x ∈ C'.support ↔ x.val ∈ C.support := by
-    rw [← hmap,Walk.support_map,List.mem_map]
+    rw [← hmapSupport, List.mem_map]
     constructor
     · intro hx; exact ⟨x,hx,rfl⟩
     · rintro ⟨y,hy,he⟩
@@ -60,7 +68,8 @@ theorem sphere_rope_induced_geometry_v2 {V : Type w} [Fintype V]
   have hcy' : C'.IsCycle := by
     apply (Walk.map_isCycle_iff_of_injective (f := (Embedding.induce S).toHom)
       Subtype.val_injective).mp
-    simpa only [hmap] using hcy
+    rw [hmap]
+    exact hcy
   have hind' : C'.toSubgraph.IsInduced := by
     have hci : ∀ x ∈ C.support, x ∈ S := fun x hx => Or.inl hx
     have hce : C' = C.induce S hci := by
@@ -79,7 +88,10 @@ theorem sphere_rope_induced_geometry_v2 {V : Type w} [Fintype V]
   have hat {r : V} (hr : r ∈ S) (h : ∃ z : T,col z = 1 ∧ G.Adj z.val r) :
       ∃ z : T',col' z = 1 ∧ H.Adj z.val ⟨r,hr⟩ := by
     obtain ⟨z,hz,hzr⟩ := h
-    exact ⟨e.symm z,by simpa only [col',Coloring.comp_apply,e.apply_symm_apply] using hz,hzr⟩
+    have hcol : col' (e.symm z) = col z := by
+      change col (e (e.symm z)) = col z
+      rw [e.apply_symm_apply]
+    exact ⟨e.symm z, hcol.trans hz, hzr⟩
   refine ⟨S,inferInstance,H,is_t_minor.delete (is_t_minor.refl G) S,
     a',b',c',A',B',D',?_,?_,?_,hcy',hind',T',?_,?_,?_,col',?_,
     hat a'.property has,hat b'.property hbs,hat c'.property hcs⟩

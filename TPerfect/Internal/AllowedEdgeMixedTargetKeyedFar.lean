@@ -8,6 +8,7 @@ import TPerfect.Internal.GradingParentDepth
 import TPerfect.Internal.GradingRouteFacts
 import TPerfect.Internal.GradingRoutePrefix
 import TPerfect.Internal.GradingRouteConcat
+import TPerfect.Internal.GradingRoutePlain
 import TPerfect.Internal.GradingBlockCore
 import Mathlib.Combinatorics.SimpleGraph.Walks.Subwalks
 import Lean.Elab.Tactic.Omega
@@ -15,6 +16,7 @@ import Lean.Elab.Tactic.Omega
 /-! The far mixed allowed-edge case ending at the keyed vertex,
 the source manuscript. -/
 
+set_option backward.isDefEq.respectTransparency.types false
 public section
 namespace TPerfect.Internal
 open SimpleGraph
@@ -98,10 +100,11 @@ theorem allowed_edge_mixed_target_keyed_far_routes {V : Type*} [Fintype V]
   have hsupport : ∀ a ∈ p.support,
       a.val ∈ (gradingRoute G B C q hs L W P u).support := by
     intro a ha
-    rw [gradingRoute]
-    simp only [dif_pos hu, Walk.support_concat, List.concat_eq_append,
-      List.mem_append, List.mem_singleton]
-    exact Or.inl (by rw [Walk.support_map, List.mem_map]; exact ⟨a, ha, rfl⟩)
+    apply (grading_route_plain_support_iff G B C q hs L W P u hu a.val).mpr
+    left
+    change a.val ∈ ((P.1 u hu).val.map (Embedding.induce (C ∪ {q})).toHom).support
+    rw [Walk.support_map, List.mem_map]
+    exact ⟨a, ha, rfl⟩
   by_cases hzy : G.Adj z.val v.val
   · let p0 := p.take k
     let p0' := p0.map (Embedding.induce (C ∪ {q})).toHom
@@ -138,23 +141,29 @@ theorem allowed_edge_mixed_target_keyed_far_routes {V : Type*} [Fintype V]
       omega
     refine ⟨p0'.concat hzy, Or.inl ⟨hzy, rfl⟩,
       hrv.1, hrv.2.1, hpath, hind, hla, Or.inl hlb, ?_, ?_, ?_⟩
-    · rw [hla, hlb]
+    · intro heq
+      have heq' : (gradingRoute G B C q hs L W P v).length % 2 = (t - 1) % 2 :=
+        heq.trans (congrArg (· % 2) hlb)
+      rw [hla] at heq'
       omega
     · exact fun _ hx => Or.inr hx
     · intro x hx
-      simp only [Walk.support_concat, List.concat_eq_append, List.mem_append,
-        List.mem_singleton] at hx
-      rcases hx with hx | rfl
+      have hsupp : (p0'.concat hzy).support = p0'.support ++ [v.val] :=
+        Walk.support_concat p0' hzy
+      have hx' : x ∈ p0'.support ∨ x = v.val := by
+        rcases List.mem_append.mp ((congrArg (List.Mem x) hsupp).mp hx) with
+          h | h
+        · exact Or.inl h
+        · exact Or.inr (List.mem_singleton.mp h)
+      rcases hx' with hx | rfl
       · rw [Walk.support_map, List.mem_map] at hx
         obtain ⟨a, ha, rfl⟩ := hx
         exact Or.inl (hsupport a ((p.isSubwalk_take k).support_subset ha))
       · exact Or.inr (Walk.end_mem_support _)
   · have hfresh : v.val ∉ (gradingRoute G B C q hs L W P u).support := by
       intro hx
-      rw [gradingRoute] at hx
-      simp only [dif_pos hu, Walk.support_concat, List.concat_eq_append,
-        List.mem_append, List.mem_singleton] at hx
-      rcases hx with hx | hxu
+      rcases (grading_route_plain_support_iff G B C q hs L W P u hu v.val).mp hx with
+        hx | hxu
       · rw [Walk.support_map, List.mem_map] at hx
         obtain ⟨a, ha, hav⟩ := hx
         have hae : a = (⟨v.val, Or.inl v.property.1⟩ : ↥(C ∪ {q})) := Subtype.ext hav
@@ -170,10 +179,8 @@ theorem allowed_edge_mixed_target_keyed_far_routes {V : Type*} [Fintype V]
     have hno : ∀ x ∈ (gradingRoute G B C q hs L W P u).support,
         G.Adj x v.val → x = u.val := by
       intro x hx hxv
-      rw [gradingRoute] at hx
-      simp only [dif_pos hu, Walk.support_concat, List.concat_eq_append,
-        List.mem_append, List.mem_singleton] at hx
-      rcases hx with hx | hxu
+      rcases (grading_route_plain_support_iff G B C q hs L W P u hu x).mp hx with
+        hx | hxu
       · rw [Walk.support_map, List.mem_map] at hx
         obtain ⟨a, ha, rfl⟩ := hx
         obtain ⟨j, hj, hjle⟩ := Walk.mem_support_iff_exists_getVert.mp ha

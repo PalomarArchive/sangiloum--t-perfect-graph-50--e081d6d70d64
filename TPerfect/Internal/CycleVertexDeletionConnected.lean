@@ -20,9 +20,9 @@ private theorem cycle_base_deletion_connected {V : Type*}
     have hpn : ¬ p.Nil := Walk.not_nil_of_isCycle_cons hc
     have hb : G.Adj p.penultimate v := p.adj_penultimate hpn
     let P := p.dropLast
-    have heq : p = P.concat hb := (Walk.concat_dropLast p hb).symm
+    have heq : p = P.concat hb := (Walk.concat_dropLast hb).symm
     have hnodup : (P.support.concat v).Nodup := by
-      simpa only [heq, Walk.support_concat] using hp.support_nodup
+      simpa only [heq, Walk.support_concat, List.concat_eq_append] using hp.support_nodup
     have hnot : v ∉ P.support := ((List.nodup_concat _ _).mp hnodup).1
     have hset : {x | x ∈ (p.cons ha).support ∧ x ≠ v} =
         {x | x ∈ P.support} := by
@@ -46,11 +46,11 @@ theorem cycle_vertex_deletion_connected {V : Type*} [Fintype V]
     (v : V) (hv : v ∈ C.support) :
     (G.induce {x | x ∈ C.support ∧ x ≠ v}).Connected := by
   classical
-  have h := cycle_base_deletion_connected G (C.rotate hv) (hc.rotate hv)
-  have he : {x | x ∈ (C.rotate hv).support ∧ x ≠ v} =
+  have h := cycle_base_deletion_connected G (C.rotate v hv) (hc.rotate hv)
+  have he : {x | x ∈ (C.rotate v hv).support ∧ x ≠ v} =
       {x | x ∈ C.support ∧ x ≠ v} := by
     ext x
-    exact and_congr (Walk.mem_support_rotate_iff C hv) Iff.rfl
+    exact and_congr (Walk.mem_support_rotate_iff C v hv) Iff.rfl
   rw [he] at h
   exact h
 

@@ -65,7 +65,7 @@ theorem minimal_connector_cycle_length_le_card {V : Type*} [Fintype V]
     exact ht w.val hwC (Ne.symm hvw) htv pd.reachable
   have hcard : A.card ≤ S.card := Finset.card_le_card_of_injective hinj
   have hset : C.support.toFinset = C.support.tail.toFinset := by
-    rw [C.support_eq_cons, List.toFinset_cons]
+    rw [← C.cons_tail_support, List.toFinset_cons]
     exact Finset.insert_eq_of_mem
       (List.mem_toFinset.mpr (C.end_mem_tail_support hC.not_nil))
   have hlen : A.card = C.length := by

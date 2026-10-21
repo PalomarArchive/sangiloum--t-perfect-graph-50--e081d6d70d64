@@ -4,14 +4,18 @@ public import TPerfect.GradingAllowedEdge
 public import TPerfect.KeyDepth
 import TPerfect.Internal.AllowedEdgeMixedTargetPlain
 import TPerfect.Internal.ClosingPlainPlain
+import TPerfect.Internal.GradingRouteConcat
 import TPerfect.Internal.GradingRoutePrefix
 import TPerfect.Internal.GradingParentDepth
 import TPerfect.Internal.GradingRouteFacts
 import TPerfect.Internal.GradingFarLevels
 import TPerfect.Internal.GradingBlockCore
+import TPerfect.Internal.GradingRoutePlain
+import TPerfect.Internal.GradingRouteKeyed
 
 /-! The far plain–keyed closing case, the source manuscript. -/
 
+set_option backward.isDefEq.respectTransparency.types false
 public section
 namespace TPerfect.Internal
 open SimpleGraph
@@ -70,11 +74,8 @@ theorem closing_mixed_far_paths {V : Type*} [Fintype V]
     allowed_edge_mixed_target_plain_routes G B C q hs L W P y x hy hx heyx
   have hAsupp : ∀ a ∈ A.support, a ∈ C ∪ {q} := by
     intro a ha
-    change a ∈ (gradingRoute G B C q hs L W P x).support at ha
-    rw [gradingRoute] at ha
-    simp only [dif_pos hx, Walk.support_concat, List.concat_eq_append,
-      List.mem_append, List.mem_singleton] at ha
-    rcases ha with ha | rfl
+    rcases (grading_route_plain_support_iff G B C q hs L W P x hx a).mp ha with
+      ha | rfl
     · rw [Walk.support_map, List.mem_map] at ha
       obtain ⟨w, _, rfl⟩ := ha
       exact w.property
@@ -92,10 +93,7 @@ theorem closing_mixed_far_paths {V : Type*} [Fintype V]
     have hip : i ≤ px.length := by omega
     have hiplt : i < (P.1 x hx).val.length := by change i < px.length; omega
     have hpos : A.getVert i = (px.getVert i).val := by
-      dsimp only [A]
-      rw [gradingRoute, dif_pos hx, Walk.concat_eq_append, Walk.getVert_append]
-      simp only [Walk.length_map, if_pos hiplt, Walk.getVert_map]
-      rfl
+      exact grading_route_plain_getVert_prefix G B C q hs L W P x hx i hip
     rw [hpos]
     intro hadj
     apply hx b hb hbx (px.getVert i) _ hadj.symm
@@ -128,12 +126,13 @@ theorem closing_mixed_far_paths {V : Type*} [Fintype V]
     exact hx b hb hbx w hdepth (hwa ▸ hadj).symm
   have hDsupp : ∀ a ∈ D.support, a ∈ C ∪ {q} ∨ a = z := by
     intro a ha
-    simp only [D, gradingRoute, dif_neg hy, Walk.support_concat,
-      List.concat_eq_append, List.mem_append, List.mem_singleton] at ha
-    rcases ha with ((ha | haz) | hay) | hax
-    · exact Or.inl (hRysupp a ha)
-    · exact Or.inr haz
-    · exact Or.inl (hay ▸ Or.inl y.property.1)
+    rcases (mem_support_concat_iff (gradingRoute G B C q hs L W P y)
+      he.1.symm a).mp ha with ha | hax
+    · rcases (grading_route_keyed_support_iff G B C q hs L W P y hy a).mp ha with
+        (ha | haz) | hay
+      · exact Or.inl (hRysupp a ha)
+      · exact Or.inr haz
+      · exact Or.inl (hay ▸ Or.inl y.property.1)
     · exact Or.inl (hax ▸ Or.inl x.property.1)
   have hearlyD : ∀ i, i + 3 < D.length → ¬ G.Adj (D.getVert i) b := by
     intro i hi
@@ -142,12 +141,13 @@ theorem closing_mixed_far_paths {V : Type*} [Fintype V]
       rw [hlenD] at hi
       omega
     have hpos : D.getVert i = (py.getVert i).val := by
-      simp only [D, gradingRoute, dif_neg hy, Walk.concat_eq_append, Walk.getVert_append,
-        Walk.length_append, Walk.length_cons, Walk.length_nil, Walk.length_map,
-        keyedRoutePrefix, hpylen]
-      simp only [if_pos (show i < r + 1 + 1 from by omega),
-        if_pos (show i < r + 1 from by omega), if_pos hir, Walk.getVert_map]
-      rfl
+      have hiRoute : i ≤ (gradingRoute G B C q hs L W P y).length := by
+        rw [grading_route_length_keyed G B C q hs L W P y hy]
+        change i ≤ r + 2
+        omega
+      exact (getVert_concat_of_le _ he.1.symm i hiRoute).trans
+        (grading_route_keyed_getVert_prefix G B C q hs L W P y hy i
+          (by change i ≤ py.length; rw [hpylen]; omega))
     rw [hpos]
     apply hnoPrefix
     exact Walk.mem_support_iff_exists_getVert.mpr

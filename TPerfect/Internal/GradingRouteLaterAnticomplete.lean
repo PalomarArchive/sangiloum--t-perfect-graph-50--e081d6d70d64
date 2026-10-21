@@ -2,10 +2,12 @@
 module
 public import TPerfect.GradingRoutes
 public import TPerfect.GradingLater
+import TPerfect.Internal.GradingRouteKeyed
 
 /-! Later vertices avoid the fixed route except for its endpoint
 (the source manuscript). -/
 
+set_option backward.isDefEq.respectTransparency.types false
 public section
 namespace TPerfect.Internal
 
@@ -32,9 +34,7 @@ theorem grading_route_later_anticomplete {V : Type*} [Fintype V]
       (hix.symm ▸ hwx.symm)
   · have hk : is_keyed G B C q hs z := hp
     have hlater := (grading_later_vertices G B C q hs L z).2 hk wF hw
-    rw [gradingRoute] at hx
-    simp only [dif_neg hp, SimpleGraph.Walk.support_concat, List.concat_eq_append,
-      List.mem_append, List.mem_singleton] at hx
+    have hx := (grading_route_keyed_support_iff G B C q hs L W P z hk x).mp hx
     rcases hx with (hx | hxb) | hxz
     · obtain ⟨i, hix, hi, _⟩ :=
         ((grading_routes G B C q hs L W P z).2.2.2 hk).1 x hx

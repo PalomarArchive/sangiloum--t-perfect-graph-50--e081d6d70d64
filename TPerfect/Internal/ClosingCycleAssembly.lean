@@ -39,13 +39,13 @@ theorem closing_append_isCycle_and_isInduced {V : Type*} {G : SimpleGraph V}
         have hn := hp.support_nodup
         exact (List.nodup_cons.mp hn).1
       have ht : t.IsPath := by
-        simpa only [Walk.tail_cons, Walk.isPath_copy] using hp.tail
+        simpa [Walk.tail_cons] using hp.tail
       have hmeet : ∀ x ∈ t.support, x ∈ r.support → x = v := by
         intro x hx hxr
         rcases hinter x (List.mem_cons_of_mem u hx) hxr with hxu | hxv
         · exact (hunot (hxu ▸ hx)).elim
         · exact hxv
-      simpa only [Walk.cons_append, Walk.tail_cons, Walk.isPath_copy] using
+      simpa [Walk.cons_append, Walk.tail_cons] using
         chain_v2_append_isPath t r ht hr hmeet
   refine ⟨Walk.isCycle_iff_isPath_tail_and_le_length.mpr
     ⟨htail, by simp only [Walk.length_append]; omega⟩, ?_⟩

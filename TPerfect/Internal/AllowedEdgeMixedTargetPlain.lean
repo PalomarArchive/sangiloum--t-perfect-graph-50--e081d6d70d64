@@ -4,12 +4,15 @@ public import TPerfect.GradingAllowedEdge
 public import TPerfect.GradingRoutes
 import TPerfect.Internal.MixedPlainKeyedClassification
 import TPerfect.Internal.GradingRouteFacts
+import TPerfect.Internal.GradingRouteKeyed
+
 import TPerfect.Internal.GradingRouteConcat
 import TPerfect.Internal.GradingBlockCore
 import Lean.Elab.Tactic.Omega
 
 /-! The mixed allowed-edge paths ending at the plain vertex, the source manuscript. -/
 
+set_option backward.isDefEq.respectTransparency.types false
 public section
 namespace TPerfect.Internal
 open SimpleGraph
@@ -57,9 +60,7 @@ theorem allowed_edge_mixed_target_plain_routes :
       (W u hu).property.2.1.symm).2
   have hfresh : v.val ∉ (gradingRoute G B C q hs L W P u).support := by
     intro hx
-    rw [gradingRoute] at hx
-    simp only [dif_neg hu, Walk.support_concat, List.concat_eq_append,
-      List.mem_append, List.mem_singleton] at hx
+    have hx := (grading_route_keyed_support_iff G B C q hs L W P u hu v.val).mp hx
     rcases hx with (hx | hxb) | hxu
     · obtain ⟨i, hi, _, hd⟩ := (hru.2.2.2 hu).1 v.val hx
       have hiv : (L.enumeration i).val =
@@ -72,9 +73,7 @@ theorem allowed_edge_mixed_target_plain_routes :
   have hno : ∀ x ∈ (gradingRoute G B C q hs L W P u).support,
       G.Adj x v.val → x = u.val := by
     intro x hx hxv
-    rw [gradingRoute] at hx
-    simp only [dif_neg hu, Walk.support_concat, List.concat_eq_append,
-      List.mem_append, List.mem_singleton] at hx
+    have hx := (grading_route_keyed_support_iff G B C q hs L W P u hu x).mp hx
     rcases hx with (hx | hxb) | hxu
     · exact (hnoprefix x hx hxv).elim
     · change x = keyWitness G B C q hs L W u hu at hxb

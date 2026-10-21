@@ -44,7 +44,7 @@ theorem exists_odd_cycle_le_with_edges_subset_of_odd_closed_walk {V : Type*} [Fi
       by_cases hp : p.IsPath
       · refine ⟨v, .cons h p, ?_, hw, Nat.le_of_eq hn, List.Subset.refl _⟩
         apply Walk.isCycle_iff_isPath_tail_and_le_length.mpr
-        refine ⟨by simpa only [Walk.tail_cons, Walk.isPath_copy] using hp, ?_⟩
+        refine ⟨by simpa [Walk.tail_cons] using hp, ?_⟩
         have hlen : p.length ≠ 0 := fun hz => h.ne (Walk.eq_of_length_eq_zero hz).symm
         have hodd := Nat.odd_iff.mp hw
         simp only [Walk.length_cons] at hodd hn ⊢

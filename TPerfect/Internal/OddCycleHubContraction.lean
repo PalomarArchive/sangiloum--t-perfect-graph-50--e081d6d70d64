@@ -97,13 +97,13 @@ theorem odd_cycle_hub_contraction_setup {V : Type*} [Fintype V]
     · exact (mem_support_of_length_one A hAl hu).elim hua hub'
     · exact (mem_support_of_length_one B hBl hu).elim hub' huc
     · exact (mem_support_of_length_one D hDl hu).elim huc hua
-  let R := C.rotate hu
+  let R := C.rotate u hu
   have hR : R.IsCycle := hcycle.rotate hu
   have hiR : R.toSubgraph.IsInduced := by
     simpa only [R, Walk.toSubgraph_rotate] using hind
   have hwholeR : ∀ x : V, x = hub ∨ x ∈ R.support := by
     intro x
-    exact (hwhole x).imp_right (fun hx => (C.mem_support_rotate_iff hu).mpr hx)
+    exact (hwhole x).imp_right (fun hx => (C.mem_support_rotate_iff u hu).mpr hx)
   have hnh : ¬ G.Adj u hub := fun h => hnu h.symm
   have hlR : 5 ≤ R.length := by
     have he : R.length = C.length := by

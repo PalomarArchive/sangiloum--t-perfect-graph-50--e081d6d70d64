@@ -11,8 +11,27 @@ import TPerfect.Internal.RopeInitialPotential
 
 /-! The four dependent extensions of the source manuscript. -/
 
+set_option backward.isDefEq.respectTransparency.types false
 public section
 namespace TPerfect.Internal
+
+private theorem four_iSup {α : Type*} [CompleteLattice α] (f : Fin 4 → α) :
+    (⨆ i, f i) = f 0 ⊔ f 1 ⊔ f 2 ⊔ f 3 := by
+  apply le_antisymm
+  · apply iSup_le
+    intro i
+    fin_cases i
+    · exact le_sup_of_le_left (le_sup_of_le_left le_sup_left)
+    · exact le_sup_of_le_left (le_sup_of_le_left le_sup_right)
+    · exact le_sup_of_le_left le_sup_right
+    · exact le_sup_right
+  · apply sup_le
+    · apply sup_le
+      · apply sup_le
+        · exact le_iSup f 0
+        · exact le_iSup f 1
+      · exact le_iSup f 2
+    · exact le_iSup f 3
 
 /-- Construct the four-segment positive partial rope with the prescribed
 stage equalities, even alternatives, and final potential at least three. -/
@@ -54,7 +73,9 @@ theorem rope_four_stages_ordered_v2 {V : Type*} [Fintype V]
       (fun i h => (P1 i h).copy (by simp [a2])
         (by simp [a2, ← Fin.castSucc_succ]))
   have hpot2' : (7 : ℕ∞) ≤ potential G C2 (a2 (Fin.last 2)) := by
-    simpa only [a2, Fin.lastCases_last] using hpot2
+    have ha2 : a2 (Fin.last 2) = q3 := Fin.lastCases_last
+    rw [ha2]
+    simpa using hpot2
   obtain ⟨B3, C3, q4, R3, _, hpartial3, hpot3, hext3⟩ :=
     rope_prescribed_step_with_extension G X o s Cstar Bstar q1 ⟨2, by decide⟩ (by decide)
       a2 P2 B2 C2 6 (by norm_num) hpartial2 hpot2'
@@ -69,7 +90,9 @@ theorem rope_four_stages_ordered_v2 {V : Type*} [Fintype V]
       (fun i h => (P2 i h).copy (by simp [a3])
         (by simp [a3, ← Fin.castSucc_succ]))
   have hpot3' : (6 : ℕ∞) ≤ potential G C3 (a3 (Fin.last 3)) := by
-    simpa only [a3, Fin.lastCases_last] using hpot3
+    have ha3 : a3 (Fin.last 3) = q4 := Fin.lastCases_last
+    rw [ha3]
+    simpa using hpot3
   obtain ⟨B4, C4, q5, R4, _, heven4, hpartial4, hpot4, hext4⟩ :=
     rope_opposite_step_with_extension G X o s Cstar Bstar q1 ⟨3, by decide⟩ (by decide)
       a3 P3 B3 C3 3 (by norm_num) hpartial3 hpot3'
@@ -94,7 +117,9 @@ theorem rope_four_stages_ordered_v2 {V : Type*} [Fintype V]
       SimpleGraph.Walk.length_copy] using heven2
   · change Even (P4 (Fin.last 3) 1).length
     simpa only [P4, Fin.lastCases_last, SimpleGraph.Walk.length_copy] using heven4
-  · simpa only [a4, Fin.lastCases_last] using hpot4
+  · have ha4 : a4 (Fin.last 4) = q5 := Fin.lastCases_last
+    rw [ha4]
+    simpa using hpot4
 
   · intro choice
     have hR1 := hpartial1.2.2.2.2.2.1 0 0
@@ -127,7 +152,20 @@ theorem rope_four_stages_ordered_v2 {V : Type*} [Fintype V]
       rfl
     change (R1.append ((R2 (choice 1)).append (R3.append (R4 (choice 3))))).IsPath ∧
       (R1.append ((R2 (choice 1)).append (R3.append (R4 (choice 3))))).toSubgraph.IsInduced ∧ _
-    simpa only [SimpleGraph.Walk.append_assoc] using And.intro h4.1 (And.intro h4.2 hU4)
+    have hwalk : R1.append ((R2 (choice 1)).append (R3.append (R4 (choice 3)))) =
+        ((R1.append (R2 (choice 1))).append R3).append (R4 (choice 3)) := by
+      calc
+        R1.append ((R2 (choice 1)).append (R3.append (R4 (choice 3)))) =
+            (R1.append (R2 (choice 1))).append (R3.append (R4 (choice 3))) :=
+          SimpleGraph.Walk.append_assoc _ _ _
+        _ = ((R1.append (R2 (choice 1))).append R3).append (R4 (choice 3)) :=
+          SimpleGraph.Walk.append_assoc _ _ _
+    refine ⟨?_, ?_, ?_⟩
+    · rw [hwalk]
+      exact h4.1
+    · rw [hwalk]
+      exact h4.2
+    · simp only [SimpleGraph.Walk.toSubgraph_append, four_iSup, sup_assoc]
 
 /-- A set requiring twenty-three colours supplies the coherent four-segment
 partial rope and all parity and potential data required by Closing. -/

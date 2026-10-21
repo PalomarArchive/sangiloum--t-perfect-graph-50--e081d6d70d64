@@ -80,7 +80,11 @@ private theorem connected_lower_levels_with_pair {V : Type*}
         · change (G.induce X).dist o (p.getVert i) ≤ k
           rw [← hd]
           exact hiK
-        · simpa only [w, Walk.getVert_map] using hiy
+        · have hi0 : w.getVert i = (p.getVert i).val := by
+            change (p.map (Embedding.induce X).toHom).getVert i = _
+            rw [Walk.getVert_map]
+            simp [Embedding.coe_toHom, Embedding.induce, Embedding.comap_apply]
+          exact hi0.symm.trans hiy
     exact ⟨(w.induce U hw).copy (Subtype.ext rfl) (Subtype.ext rfl)⟩
   letI : Nonempty U := ⟨⟨o.val, ho⟩⟩
   exact ⟨fun u v => (hr u).symm.trans (hr v)⟩
@@ -100,8 +104,11 @@ private theorem exists_induced_path_in_set {V : Type*} [Fintype V]
   refine ⟨w, grading_shortest_prefix_isPath G U a.val hc b' p hp,
     grading_shortest_prefix_isInduced G U a.val hc b' p hp, ?_⟩
   intro x hx
-  rw [Walk.support_map, List.mem_map] at hx
-  obtain ⟨y, _, rfl⟩ := hx
+  let e : (G.induce (U ∪ {a.val})) ↪g G := Embedding.induce (U ∪ {a.val})
+  have hxmap : x ∈ p.support.map e.toHom := by
+    rw [← Walk.support_map e.toHom p]
+    exact hx
+  obtain ⟨y, _, rfl⟩ := List.mem_map.mp hxmap
   exact Set.union_subset (Set.Subset.refl U)
     (Set.singleton_subset_iff.mpr a.property) y.property
 

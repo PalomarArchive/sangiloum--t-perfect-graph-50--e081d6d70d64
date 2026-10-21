@@ -53,7 +53,7 @@ private theorem cycle_walkWeight_eq {V : Type*} {G : SimpleGraph V} (x : V → �
     {v : V} (C : G.Walk v v) (hC : C.IsCycle) :
     walkWeight x C = ∑ w ∈ C.support.toFinset, x w := by
   have ht : C.support.toFinset = C.support.tail.toFinset := by
-    rw [C.support_eq_cons, List.toFinset_cons]
+    rw [← C.cons_tail_support, List.toFinset_cons]
     exact Finset.insert_eq_of_mem
       (List.mem_toFinset.mpr (C.end_mem_tail_support hC.not_nil))
   rw [ht]

@@ -31,7 +31,8 @@ theorem grading_route_old_anchor_excluded {V : Type*} [Fintype V]
     grading_shortest_prefix_depth G C q hs.2.2.2 zU p hpdepth 1 hlength
   have hqx : G.Adj q x.val := by
     have h := p.adj_getVert_succ (i := 0) (by omega)
-    simpa only [SimpleGraph.Walk.getVert_zero, Nat.zero_add] using h
+    change G.Adj (p.getVert 0).val (p.getVert (0 + 1)).val at h
+    simpa only [Nat.zero_add, SimpleGraph.Walk.getVert_zero] using h
   intro hq
   by_cases hpz : is_plain G B C q hs z
   · simp only [gradingRetainedCover, dif_pos hpz, Set.mem_setOf_eq] at hq

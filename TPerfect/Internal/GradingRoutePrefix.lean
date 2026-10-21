@@ -66,7 +66,16 @@ theorem grading_shortest_prefix_isInduced :
     (p'.mem_verts_toSubgraph.mp hy)
   have hlen : p'.length = p.length := Walk.length_map _ _
   have hadj : G.Adj (p.getVert i).val (p.getVert j).val := by
-    simpa only [p', Walk.getVert_map] using hxy
+    have hi : p'.getVert i = (p.getVert i).val := by
+      change (p.map (Embedding.induce (C ∪ {q})).toHom).getVert i = _
+      rw [Walk.getVert_map]
+      simp [Embedding.coe_toHom, Embedding.induce, Embedding.comap_apply]
+    have hj : p'.getVert j = (p.getVert j).val := by
+      change (p.map (Embedding.induce (C ∪ {q})).toHom).getVert j = _
+      rw [Walk.getVert_map]
+      simp [Embedding.coe_toHom, Embedding.induce, Embedding.comap_apply]
+    rw [hi, hj] at hxy
+    exact hxy
   obtain hij | hji := grading_shortest_prefix_adjacent_positions G C q hconn v p hp
     i j (hlen ▸ hi) (hlen ▸ hj) hadj
   · rw [← hij]

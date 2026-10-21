@@ -1,0 +1,127 @@
+version: "v0.4"
+
+project:
+  name: "The 50-color theorem for t-perfect graphs"
+  description: >-
+    A Lean proof that every finite t-perfect graph is 50-colorable. Here
+    t-perfection means equality between the stable set polytope and the
+    polytope described by coordinate, edge, and odd-cycle inequalities.
+  authors:
+    - "Sang-il Oum"
+  responsible_maintainers:
+    - "Sang-il Oum"
+  license: "MIT"
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05C15", "05C17"]
+
+sources:
+  - title: "Every t-perfect graph is 50-colorable"
+    authors:
+      - "Sang-il Oum"
+    id: "https://github.com/sangiloum/t-perfect-graph-50/blob/a709f257cd4687a327260f25b50da25a031cc05f/paper/main.pdf"
+    type: "paper"
+    relationship: "formalizes"
+    note: >-
+      The submitted theorem is Theorem 1.1 of this public manuscript.
+      The manuscript is not planned for journal submission.
+    license: "All rights reserved"
+    author_endorsement: "participated"
+  - title: "Colouring t-perfect graphs"
+    authors:
+      - "Maria Chudnovsky"
+      - "Linda Cook"
+      - "James Davies"
+      - "Sang-il Oum"
+      - "Jane Tan"
+    id: "arXiv:2412.17735"
+    type: "paper"
+    relationship: "adapts"
+    note: >-
+      The proof builds on the earlier arithmetic-rope approach and its
+      coloring bound; the present Lean development proves its own needed
+      lemmas rather than assuming this paper's conclusions.
+  - title: "Coloring t-perfect graphs with fewer colors"
+    authors:
+      - "Matija Novaković"
+      - "Stefan Weltge"
+    id: "arXiv:2607.05961"
+    type: "paper"
+    relationship: "adapts"
+    note: >-
+      The argument uses quasi-arithmetic-rope refinements associated with
+      their improved coloring bound; the Lean development proves its own
+      needed lemmas rather than importing this paper as an axiom.
+
+status:
+  scope: >-
+    The compared theorem states the 50-color bound for all finite simple
+    t-perfect graphs. The Challenge unfolds the repository's IsTPerfect
+    definition into its two explicit polytope formulas. The repository does
+    not formalize the separate 4-critical-graph results from the author's
+    longer research program.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["GPT (OpenAI)"]
+      tool_setup: >-
+        GPT produced the proof after multiple rounds of questions from the
+        author and generated the Lean formalization. Specific model versions
+        and prompt logs were not recorded for this metadata.
+    - method: "agent"
+      models: ["Claude (Anthropic)"]
+      tool_setup: >-
+        Claude drafted the manuscript from GPT-generated research notes,
+        following detailed directions and many revision requests from the
+        author. Specific model versions were not recorded.
+    - method: "manual"
+      tool_setup: >-
+        The author posed questions, directed development, reviewed the
+        manuscript, and requested many revisions.
+  notes: >-
+    Claude (Anthropic) drafted the manuscript from GPT-generated research
+    notes. The author gave Claude detailed instructions and requested many
+    revisions; GPT also assisted with manuscript revisions. GPT generated
+    the accompanying Lean proof. See the paper and README for the public AI
+    use statement.
+
+fidelity:
+  divergences: >-
+    No known difference in the headline theorem's hypotheses or conclusion.
+    The Challenge states the polytope definition of t-perfection directly;
+    this is definitionally equivalent to TPerfect.IsTPerfect in the proof
+    development. Only Theorem 1.1 is selected for this submission.
+
+review:
+  status: "self-assessed"
+  notes: >-
+    The author reviewed and revised the paper. A release audit checked the
+    source tree, import closure, absence of project axioms and proof holes,
+    and the theorem's three standard Lean axiom dependencies. With Lean and
+    Mathlib v4.35.0, the full local build passed. Comparator confirmed that
+    the Challenge and Solution statements match, and both Lean's kernel and
+    the independent NanoDa kernel accepted the exported proof using only
+    propext, Classical.choice, and Quot.sound. These local checks ran on
+    macOS without the Linux sandbox. GitHub CI is configured to repeat the
+    checks in a Linux sandbox. These checks do not
+    constitute independent human peer review of the mathematical proof.
+
+alignment:
+  namespace: "TPerfect.Palomar"
+  statements:
+    - source: "Oum, Every t-perfect graph is 50-colorable, Theorem 1.1"
+      lean: "TPerfect.Palomar.fiftyColor"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        The Challenge expresses t-perfection as the equality of the stable
+        set and t-stable set polytopes; Solution proves it using the same
+        project theorem as TPerfect.theoremA.
+
+acknowledgements: >-
+  Mathlib supplies the Lean graph-theoretic and convex-geometric library.

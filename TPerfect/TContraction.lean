@@ -12,9 +12,9 @@ def tContraction {V : Type*} [Finite V] (G : SimpleGraph V) (v : V)
   Adj a b := a ≠ b ∧ ∃ x y : V,
     Quotient.mk (closedStarSetoid G v) x = a ∧
     Quotient.mk (closedStarSetoid G v) y = b ∧ G.Adj x y
-  symm := by
+  symm := ⟨by
     rintro a b ⟨hne, x, y, hx, hy, hxy⟩
-    exact ⟨hne.symm, y, x, hy, hx, hxy.symm⟩
+    exact ⟨hne.symm, y, x, hy, hx, hxy.symm⟩⟩
   loopless := ⟨fun _ h => h.1 rfl⟩
 
 end TPerfect

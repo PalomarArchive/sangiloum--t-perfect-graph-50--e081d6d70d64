@@ -18,7 +18,8 @@ theorem key_index_characterization {V : Type*} [Fintype V]
   have hc := Classical.choose_spec (key_index_existsUnique G B C q hs L z hk).exists
   constructor
   · intro hi
-    simpa only [← hi] using hc
+    subst i
+    simpa only [keyIndex] using hc
   · intro hi
     exact (key_index_existsUnique G B C q hs L z hk).unique hc hi
 

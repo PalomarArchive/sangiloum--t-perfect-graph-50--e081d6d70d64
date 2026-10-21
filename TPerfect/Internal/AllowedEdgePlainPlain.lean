@@ -5,6 +5,7 @@ public import TPerfect.GradingRoutes
 import TPerfect.Internal.GradingFarLevels
 import TPerfect.Internal.GradingParentDepth
 import TPerfect.Internal.GradingRouteFacts
+import TPerfect.Internal.GradingRoutePlain
 import TPerfect.Internal.GradingRoutePrefix
 import TPerfect.Internal.GradingRouteConcat
 import TPerfect.Internal.GradingBlockCore
@@ -12,6 +13,7 @@ import Lean.Elab.Tactic.Omega
 
 /-! The plain–plain allowed-edge paths, the source manuscript. -/
 
+set_option backward.isDefEq.respectTransparency.types false
 public section
 namespace TPerfect.Internal
 open SimpleGraph
@@ -78,12 +80,13 @@ theorem allowed_edge_plain_plain_routes :
     intro x hx hxv
     by_cases hxu : x = u.val
     · exact hxu
-    · rw [gradingRoute] at hx
-      simp only [dif_pos hu, Walk.support_concat, List.concat_eq_append,
-        List.mem_append, List.mem_singleton] at hx
+    · have hx := (grading_route_plain_support_iff G B C q hs L W P u hu x).mp hx
       have hprefix := hx.resolve_right hxu
-      rw [Walk.support_map, List.mem_map] at hprefix
-      obtain ⟨y, hy, rfl⟩ := hprefix
+      let e : (G.induce (C ∪ {q})) ↪g G := Embedding.induce (C ∪ {q})
+      have hmap : x ∈ (P.1 u hu).val.support.map e.toHom := by
+        rw [← Walk.support_map e.toHom (P.1 u hu).val]
+        exact hprefix
+      obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hmap
       obtain ⟨j, hj, hjle⟩ := Walk.mem_support_iff_exists_getVert.mp hy
       let p := (P.1 u hu).val
       let m := parentVertex G B C q hs L u hu
@@ -94,7 +97,9 @@ theorem allowed_edge_plain_plain_routes :
       · have hym : y = m := by
           rw [← hj, hjend]
           exact Walk.getVert_length p
-        have hmv : G.Adj m.val v.val := by simpa only [hym] using hxv
+        have hmv : G.Adj m.val v.val := by
+          change G.Adj y.val v.val at hxv
+          simpa only [hym] using hxv
         exact ((exists_even_walk_le_two_and_not_adj_of_common_parent hs.1 hmu hmv).2 he.1).elim
       · have hydepth : internalDepth G C q hs.2.2.2 y ≤
             internalDepth G C q hs.2.2.2 ⟨v.val, Or.inl v.property.1⟩ - 2 := by

@@ -2,6 +2,7 @@ module
 public import TPerfect.TContraction
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
 import TPerfect.Internal.TContractionFacts
+import TPerfect.Internal.WalkInduceFacts
 import TPerfect.Internal.OddCycleHubContraction
 import Mathlib.Data.List.Nodup
 
@@ -37,22 +38,30 @@ private theorem compress_path {V : Type*} [Fintype V] (G : SimpleGraph V)
   have hew : mk w = mk u := (closed_star_mk_eq_hub_iff G u w).mpr (Or.inr huw)
   let W := (I.map f).copy rfl (hew.trans hev.symm)
   have hlenW : W.length = P.length := by
-    simp only [W, Walk.length_copy, Walk.length_map]
-    have he := congrArg Walk.length (Walk.map_induce P havoid)
-    simpa only [Walk.length_map] using he
+    calc
+      W.length = (I.map f).length := Walk.length_copy _ _ _
+      _ = I.length := Walk.length_map f I
+      _ = P.length := walk_induce_length P _ havoid
+  have hP : I.support.map Subtype.val = P.support := by
+    calc
+      I.support.map Subtype.val =
+          (I.map (Embedding.induce {x | x ≠ u}).toHom).support := by
+        simpa [Embedding.coe_toHom, Embedding.induce, Embedding.comap_apply] using
+          (Walk.support_map (Embedding.induce {x | x ≠ u} : (G.induce {x | x ≠ u}) ↪g G).toHom I).symm
+      _ = P.support := congrArg Walk.support (Walk.map_induce P havoid)
   have hsup : W.support = P.support.map mk := by
-    rw [Walk.support_copy, Walk.support_map]
-    change I.support.map (mk ∘ Subtype.val) = P.support.map mk
-    rw [← List.map_map]
-    congr 1
-    simpa only [Walk.support_map] using congrArg Walk.support (Walk.map_induce P havoid)
+    calc
+      W.support = (I.map f).support := Walk.support_copy _ _ _
+      _ = I.support.map f := Walk.support_map f I
+      _ = I.support.map (mk ∘ Subtype.val) := by simp [f, mk, List.map_congr_left]
+      _ = P.support.map mk := by rw [← List.map_map, hP]
   have hnoth : mk hub ∉ W.support := by
     rw [hsup, List.mem_map]
     rintro ⟨x, hx, he⟩
     exact hout ((closed_star_mk_eq_outside_iff G u hub hh hnh x).mp he ▸ hx)
   have hvnot : v ∉ P.support.tail := by
     have h := hp.support_nodup
-    rw [P.support_eq_cons] at h
+    rw [← P.cons_tail_support] at h
     exact (List.nodup_cons.mp h).1
   have hnd : W.support.tail.Nodup := by
     rw [hsup, ← List.map_tail]
@@ -70,14 +79,27 @@ private theorem compress_path {V : Type*} [Fintype V] (G : SimpleGraph V)
     intro h
     have hz := Walk.nil_iff_length_eq.mp h
     omega
+  have htailNodup : W.tail.support.Nodup :=
+    (W.support_tail_of_not_nil hWn).symm ▸ hnd
+  have hWlength : 3 ≤ W.length := by rw [hlenW]; exact hlen
   have hcyc : W.IsCycle := Walk.isCycle_iff_isPath_tail_and_le_length.mpr
-    ⟨Walk.IsPath.mk' (by simpa only [W.support_tail_of_not_nil hWn] using hnd), by omega⟩
+    ⟨Walk.IsPath.mk' htailNodup, hWlength⟩
   have hedge : ∀ x y, P.toSubgraph.Adj x y → W.toSubgraph.Adj (mk x) (mk y) := by
     intro x y hxy
     have he : I.map (Embedding.induce (G := G) {x | x ≠ u}).toHom = P := Walk.map_induce P havoid
-    rw [← he, Walk.toSubgraph_map] at hxy
+    have hto : I.toSubgraph.map (Embedding.induce {x | x ≠ u}).toHom = P.toSubgraph := by
+      calc
+        I.toSubgraph.map (Embedding.induce {x | x ≠ u}).toHom =
+            (I.map (Embedding.induce {x | x ≠ u}).toHom).toSubgraph :=
+          (Walk.toSubgraph_map _ I).symm
+        _ = P.toSubgraph := congrArg Walk.toSubgraph he
+    rw [← hto, Subgraph.map_adj] at hxy
     obtain ⟨x', y', hxy', hx, hy⟩ := hxy
-    rw [copy_toSubgraph, Walk.toSubgraph_map]
+    have hWto : W.toSubgraph = I.toSubgraph.map f := by
+      calc
+        W.toSubgraph = (I.map f).toSubgraph := copy_toSubgraph _ _ _
+        _ = I.toSubgraph.map f := Walk.toSubgraph_map f I
+    rw [hWto, Subgraph.map_adj]
     exact ⟨x', y', hxy', congrArg mk hx, congrArg mk hy⟩
   have hiW : W.toSubgraph.IsInduced := by
     intro x hx y hy hxy
@@ -132,9 +154,10 @@ private theorem compress_cycle {V : Type*} [Fintype V] (G : SimpleGraph V)
     have hpn : ¬ p.Nil := Walk.not_nil_of_isCycle_cons hc
     let P := p.dropLast
     have hwu := p.adj_penultimate hpn
-    have he : P.concat hwu = p := Walk.concat_dropLast p hwu
+    have he : P.concat hwu = p := Walk.concat_dropLast hwu
     have hsp : p.support = P.support.concat u := by
-      exact (congrArg Walk.support he).symm.trans (Walk.support_concat P hwu)
+      exact (congrArg Walk.support he).symm.trans (by
+        simpa only [List.concat_eq_append] using Walk.support_concat P hwu)
     have hnod : u ∉ P.support ∧ P.support.Nodup := by
       exact (List.nodup_concat _ _).mp (hsp ▸ hp.support_nodup)
     have hav : ∀ x ∈ P.support, x ≠ u := by
@@ -224,16 +247,16 @@ theorem odd_cycle_rim_compression {V : Type*} [Fintype V]
   obtain ⟨hlen, hs, hcard, _, ha', hb', hc'⟩ := odd_cycle_hub_contraction_setup
     G a b c hub A B D hcycle hind hA hB hD houtside hwhole ha hb hc u hu hnu
   let C := A.append (B.append D)
-  let R := C.rotate hu
+  let R := C.rotate u hu
   change 5 ≤ C.length at hlen
   have hlenR : R.length = C.length := by
     dsimp [R]
-    rw [Walk.rotate, Walk.length_append, Nat.add_comm, ← Walk.length_append, Walk.take_spec]
+    exact Walk.length_rotate C u hu
   have hiR : R.toSubgraph.IsInduced := by
     simpa only [R, Walk.toSubgraph_rotate] using hind
-  have hoR : hub ∉ R.support := fun h => houtside ((C.mem_support_rotate_iff hu).mp h)
+  have hoR : hub ∉ R.support := fun h => houtside ((C.mem_support_rotate_iff u hu).mp h)
   have hwR : ∀ x : V, x = hub ∨ x ∈ R.support := fun x =>
-    (hwhole x).imp_right (fun h => (C.mem_support_rotate_iff hu).mpr h)
+    (hwhole x).imp_right (fun h => (C.mem_support_rotate_iff u hu).mpr h)
   obtain ⟨v, W, hW, hiW, hlW, hoW, hwW⟩ := compress_cycle G u hub R hs
     (hcycle.rotate hu) hiR (by omega) hoR (fun h => hnu h.symm) hwR
   have hoddC : Odd C.length := by

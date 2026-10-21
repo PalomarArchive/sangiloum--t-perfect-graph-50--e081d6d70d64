@@ -61,7 +61,7 @@ by
     · exact grading_route_plain_support_listed G B C q hs L W P z hp
     · intro x hx hxz
       exact grading_route_plain_no_neighbor_of_depth_le G B C q hs L z hp x hx
-        (G.symm hxz)
+        (hxz.symm)
   · intro hk
     have hbounds := grading_route_keyed_witness_dist_and_depth_ge G B C q hs L W P z hk
     refine ⟨?_, ?_, ?_, hbounds.1, hbounds.2⟩
@@ -69,6 +69,6 @@ by
     · exact grading_route_keyed_witness_neighbor_iff G B C q hs L W P z hk
     · intro x hx hxz
       exact grading_route_keyed_no_prefix_neighbor G B C q hs L P z hk x hx
-        (G.symm hxz)
+        (hxz.symm)
 
 end TPerfect.Internal

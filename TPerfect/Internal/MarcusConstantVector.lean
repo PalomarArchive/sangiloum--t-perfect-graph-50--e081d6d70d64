@@ -14,7 +14,7 @@ namespace TPerfect.Internal
 private theorem cycle_support_card {V : Type*} (G : SimpleGraph V) {v : V}
     (C : G.Walk v v) (hC : C.IsCycle) : C.support.toFinset.card = C.length := by
   have ht : C.support.toFinset = C.support.tail.toFinset := by
-    rw [C.support_eq_cons, List.toFinset_cons]
+    rw [← C.cons_tail_support, List.toFinset_cons]
     exact Finset.insert_eq_of_mem
       (List.mem_toFinset.mpr (C.end_mem_tail_support hC.not_nil))
   rw [ht, List.toFinset_card_of_nodup hC.support_nodup,

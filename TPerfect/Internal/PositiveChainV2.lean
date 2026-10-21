@@ -105,12 +105,12 @@ theorem extension_covering_vertex_neighbor {V : Type*} [Fintype V]
     rcases hcarrier z hz with (hc | he) | hb
     · exact (hznC hc).elim
     · exact (hzne he).elim
-    · exact ⟨hb.1.1, by simpa only [closedBall, Set.mem_setOf_eq, edist_comm] using hb.1.2⟩
+    · exact ⟨hb.1.1, by simpa [closedBall, SimpleGraph.edist_comm] using hb.1.2⟩
   have hyball : G.edist y q' ≤ 2 := by
     rcases hcarrier y hy with (hc | he) | hb
     · exact (Set.disjoint_left.mp hBC hyB hc).elim
     · exact (hyq he).elim
-    · simpa only [closedBall, Set.mem_setOf_eq, edist_comm] using hb.1.2
+    · simpa [closedBall, SimpleGraph.edist_comm] using hb.1.2
   have hzneq : z ≠ q' := by intro h; subst z; exact Set.disjoint_left.mp hBC hzB.1 hq'.1
   exact not_adj_of_radius_two_nonadj hg hyball hzB.2 hyq' hzneq
     (hno q' hq'.1 P.end_mem_support) hzq' hyz
@@ -160,7 +160,7 @@ theorem positive_chain_v2_separation {V : Type*} [Fintype V]
       _ ≤ 3 + 1 := add_le_add hxball (le_of_eq (edist_eq_one_iff_adj.mpr hxy))
       _ = 4 := by norm_num
     by_cases hilast : i.succ = Fin.last ρ.val
-    · exact hydata.2.2 (by simpa only [hilast] using hdist)
+    · exact hydata.2.2 (by simpa [closedBall, hilast] using hdist)
     · have hi : i.val + 1 < ρ.val := by
         have hne : i.val + 1 ≠ ρ.val := by
           intro he

@@ -38,7 +38,7 @@ theorem chain_v2_append_isPath {V : Type*} {G : SimpleGraph V} {u v w : V}
   subst x
   have hvnot : v ∉ r.support.tail := by
     have hnd := hr.support_nodup
-    rw [r.support_eq_cons, List.nodup_cons] at hnd
+    rw [← r.cons_tail_support, List.nodup_cons] at hnd
     exact hnd.1
   exact hvnot hxt
 
@@ -224,7 +224,7 @@ theorem positive_partial_rope_chain_v2 {V : Type*} [Fintype V]
     revert hx
     refine Fin.lastCases ?_ (fun j => ?_) i
     · intro hx
-      exact (hRdata h).2.2.2.1 b hb x (by simpa only [QLast] using hx.1)
+      exact (hRdata h).2.2.2.1 b hb x (by simpa only [QLast, Set.mem_setOf_eq] using hx.1)
         (by simpa only [Fin.succ_last, qLast] using hx.2)
     · intro hx
       exact hP4 j h b (hB' hb) x ⟨by simpa only [QOld] using hx.1,

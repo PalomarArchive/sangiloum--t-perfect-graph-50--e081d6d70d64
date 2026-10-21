@@ -6,6 +6,7 @@ import TPerfect.Internal.ClosingCycleAssembly
 
 /-! Closing Step 6, the source manuscript. -/
 
+set_option backward.isDefEq.respectTransparency.types false
 public section
 namespace TPerfect.Internal
 open SimpleGraph
@@ -64,27 +65,42 @@ theorem closing_cycle_conditions {V : Type*} [Fintype V]
     intro ha
     rw [G.edist_eq_one_iff_adj.mpr ha] at hfar
     norm_num at hfar
+  have hKlen1 : (K (1 : Fin 5) 1).length = (Q 1 1).length := by
+    calc
+      (K (1 : Fin 5) 1).length = (K (1 : Fin 4).castSucc 1).length :=
+        congrArg (fun i : Fin 5 => (K i 1).length) (by decide)
+      _ = (Q 1 1).length := by simp only [K, Fin.lastCases_castSucc, Walk.length_copy]
+  have hKlen3 : (K (3 : Fin 5) 1).length = (Q 3 1).length := by
+    calc
+      (K (3 : Fin 5) 1).length = (K (3 : Fin 4).castSucc 1).length :=
+        congrArg (fun i : Fin 5 => (K i 1).length) (by decide)
+      _ = (Q 3 1).length := by simp only [K, Fin.lastCases_castSucc, Walk.length_copy]
+  have hKlen4 : (K (4 : Fin 5) 1).length = (R 1).length := by
+    calc
+      (K (4 : Fin 5) 1).length = (K (Fin.last 4) 1).length :=
+        congrArg (fun i : Fin 5 => (K i 1).length) (by decide)
+      _ = (R 1).length := by simp only [K, Fin.lastCases_last, Walk.length_copy]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro i h
     refine Fin.lastCases ?_ (fun j => ?_) i
-    · simpa [K] using (hR h).1
-    · simpa [K] using (hQ j h).1
+    · simpa only [K, Fin.lastCases_last, Walk.isPath_copy] using (hR h).1
+    · simpa only [K, Fin.lastCases_castSucc, Walk.isPath_copy] using (hQ j h).1
   · intro i h x hx
     revert hx
     refine Fin.lastCases ?_ (fun j => ?_) i
-    · simpa [K] using hRX h x
-    · simpa [K] using hOldX j h x
+    · simpa only [K, Fin.lastCases_last, Walk.support_copy] using hRX h x
+    · simpa only [K, Fin.lastCases_castSucc, Walk.support_copy] using hOldX j h x
   · intro i
     refine Fin.lastCases ?_ (fun j => ?_) i
-    · simpa [K] using hodd
-    · simpa [K] using (hpar j).1
+    · simpa only [K, Fin.lastCases_last, Walk.length_copy] using hodd
+    · simpa only [K, Fin.lastCases_castSucc, Walk.length_copy] using (hpar j).1
   · intro i
     fin_cases i
-    · exact Or.inr (by simpa [K] using heven2)
-    · exact Or.inl (by simpa [K] using heven2)
-    · exact Or.inr (by simpa [K] using heven4)
-    · exact Or.inl (by simpa [K] using heven4)
-    · exact Or.inl (by simpa [K] using heven)
+    · exact Or.inr (by change Even (K (1 : Fin 5) 1).length; rw [hKlen1]; exact heven2)
+    · exact Or.inl (by change Even (K (1 : Fin 5) 1).length; rw [hKlen1]; exact heven2)
+    · exact Or.inr (by change Even (K (3 : Fin 5) 1).length; rw [hKlen3]; exact heven4)
+    · exact Or.inl (by change Even (K (3 : Fin 5) 1).length; rw [hKlen3]; exact heven4)
+    · exact Or.inl (by change Even (K (4 : Fin 5) 1).length; rw [hKlen4]; exact heven)
   · intro choice
     obtain ⟨p, hp, hip, hsel⟩ := hselect (fun i => choice i.castSucc)
     let old : G.Walk (q 0) (q (Fin.last 4)) := p.copy hfirst.symm rfl

@@ -137,8 +137,12 @@ theorem bipartite_attachment_contract_step {V : Type*} [Fintype V]
     intro a b hab
     obtain ⟨x, hx, hxa⟩ := a.property
     obtain ⟨y, hy, hyb⟩ := b.property
-    have hh := fproper ⟨x, hx⟩ ⟨y, hy⟩ (by simpa only [hxa, hyb] using hab)
-    simpa only [← hxa, ← hyb] using hh)
+    have habH : H.Adj a.val b.val := hab
+    have hxy : H.Adj (mk x) (mk y) := by rw [hxa, hyb]; exact habH
+    have hh := fproper ⟨x, hx⟩ ⟨y, hy⟩ hxy
+    change cf a.val ≠ cf b.val
+    rw [← hxa, ← hyb]
+    exact hh)
   have hcolor (z : T) : col' ⟨mk z.val, ⟨z.val, z.property, rfl⟩⟩ = f z.val := rfl
   let proj : T → T' := fun z => ⟨mk z.val, ⟨z.val, z.property, rfl⟩⟩
   have hsurj : Function.Surjective proj := by
