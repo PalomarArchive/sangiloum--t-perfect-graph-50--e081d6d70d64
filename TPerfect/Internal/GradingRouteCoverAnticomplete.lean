@@ -9,7 +9,7 @@ import TPerfect.Internal.GradingRoutePlain
 import TPerfect.Internal.GradingRouteKeyed
 import TPerfect.Internal.GradingParentDepth
 import TPerfect.Internal.GradingFarLevels
-import Mathlib.Combinatorics.SimpleGraph.Walks.Subwalks
+import Mathlib.Combinatorics.SimpleGraph.Walk.Subwalks
 import Mathlib.Combinatorics.SimpleGraph.Metric
 import Lean.Elab.Tactic.Omega
 
@@ -45,7 +45,7 @@ theorem grading_route_cover_anticomplete {V : Type*} [Fintype V]
     rw [he, G.edist_self]
     exact bot_le
   by_cases hp : is_plain G B C q hs z
-  · simp only [gradingRetainedCover, dif_pos hp, Set.mem_setOf_eq] at hb
+  · simp only [gradingRetainedCover, dite_eq_left hp, Set.mem_ofPred_eq] at hb
     change x ∈ (gradingRoute G B C q hs L W P z).support at hx
     have hprefix :=
       ((grading_route_plain_support_iff G B C q hs L W P z hp x).mp hx).resolve_right hxz
@@ -89,7 +89,7 @@ theorem grading_route_cover_anticomplete {V : Type*} [Fintype V]
     rw [← hj, hdepth]
     exact hjbound
   · have hk : is_keyed G B C q hs z := hp
-    simp only [gradingRetainedCover, dif_neg hp, Set.mem_setOf_eq] at hb
+    simp only [gradingRetainedCover, dite_eq_right hp, Set.mem_ofPred_eq] at hb
     change x ∈ (gradingRoute G B C q hs L W P z).support at hx
     rcases (grading_route_keyed_support_iff G B C q hs L W P z hk x).mp hx with
       (hx | hxb) | hxz'

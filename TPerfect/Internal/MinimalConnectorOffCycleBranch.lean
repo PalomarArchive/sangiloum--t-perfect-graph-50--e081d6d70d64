@@ -43,7 +43,7 @@ theorem minimal_connector_off_cycle_branch {V : Type*} [Fintype V]
       intro x
       by_contra hx
       exact hn ⟨x, hx⟩
-    letI : Nonempty {x | x ≠ v} := ⟨f b⟩
+    let : Nonempty {x | x ≠ v} := ⟨f b⟩
     exact hD ⟨fun x y => (hall x).trans (hall y).symm⟩
   obtain ⟨x, hx⟩ := hex
   obtain ⟨t, ht, htv, hcomp⟩ := minimal_connector_terminal_branch G S hc hmin v hvS

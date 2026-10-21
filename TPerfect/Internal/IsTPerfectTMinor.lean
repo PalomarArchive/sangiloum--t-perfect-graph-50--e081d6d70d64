@@ -24,16 +24,16 @@ theorem isTPerfect_t_minor
       exact hK
     | @delete B _ _ K L h S ih =>
       intro fA fB hK
-      letI : Fintype B := Fintype.ofFinite B
+      let : Fintype B := Fintype.ofFinite B
       exact isTPerfect_induce L S (ih fA inferInstance hK)
     | @contract B _ _ K L h a hs ih =>
       intro fA fB hK
-      letI : Fintype B := Fintype.ofFinite B
+      let : Fintype B := Fintype.ofFinite B
       exact isTPerfect_tContraction L a hs (ih fA inferInstance hK)
     | @iso B C _ _ _ K L M h e ih =>
       intro fA fC hK
-      letI : Fintype B := Fintype.ofFinite B
-      letI : Fintype C := fC
+      let : Fintype B := Fintype.ofFinite B
+      let : Fintype C := fC
       exact isTPerfect_iso e (ih fA inferInstance hK)
   exact aux G H hGH inferInstance inferInstance hG
 

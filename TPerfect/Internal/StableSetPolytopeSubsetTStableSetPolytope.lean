@@ -55,8 +55,8 @@ theorem stableSetPolytope_subset_tStableSetPolytope
     rw [hinc u, hinc v]
     by_cases hu : u ∈ S
     · have hv : v ∉ S := fun hv => hS hu hv huv.ne huv
-      simp only [if_pos hu, if_neg hv, add_zero, le_refl]
-    · rw [if_neg hu, zero_add]
+      simp only [ite_eq_left hu, ite_eq_right hv, add_zero, le_refl]
+    · rw [ite_eq_right hu, zero_add]
       split_ifs <;> norm_num
   · intro v C hC hodd
     obtain ⟨ℓ, hlen⟩ := hodd
@@ -66,7 +66,7 @@ theorem stableSetPolytope_subset_tStableSetPolytope
         S ∩ {w | w ∈ C.support} := by
       ext w
       simp only [Finset.mem_coe, Finset.mem_filter, List.mem_toFinset,
-        Set.mem_inter_iff, Set.mem_setOf_eq]
+        Set.mem_inter_iff, Set.mem_ofPred_eq]
       exact and_comm
     simp_rw [hinc]
     rw [Finset.sum_boole, ← Set.ncard_coe_finset, hset]

@@ -40,21 +40,21 @@ theorem prescribed_retained_connector {V : Type*} [Fintype V]
   have hU : (G.induce U).Connected :=
     G.connected_induce_union hX.preconnected Preconnected.of_subsingleton
       hx (Set.mem_singleton qhat) hqx.symm
-  haveI : Nonempty D := hD.nonempty
+  have : Nonempty D := hD.nonempty
   obtain ⟨d, _, hdmin⟩ := Finset.exists_min_image (Finset.univ : Finset D)
     (fun d => (G.induce U).dist a (e d)) Finset.univ_nonempty
   obtain ⟨p, hp, hplen⟩ := hU.exists_path_of_dist a (e d)
   let T := p.map (Embedding.induce U).toHom
-  have hTp : T.IsPath := p.map_isPath_of_injective Subtype.val_injective hp
+  have hTp : T.IsPath := Walk.IsPath.map (p := p) Subtype.val_injective hp
   have hfar' : ∀ y ∈ D, (6 : ℕ∞) < G.edist qhat y := by
     intro y hy
     exact lt_of_not_ge (fun h => Set.disjoint_left.mp hfar hy h)
   have hlen : 7 ≤ T.length := by
     have h := lt_of_lt_of_le (hfar' d.val d.property) (edist_le T)
-    have : 6 < T.length := ENat.coe_lt_coe.mp h
+    have : 6 < T.length := ENat.natCast_lt_natCast.mp h
     omega
   have hn : ¬T.Nil := by
-    rw [Walk.nil_iff_length_eq]
+    rw [← Walk.length_eq_zero_iff]
     omega
   have hsupport : qhat :: T.tail.support = T.support := T.cons_support_tail hn
   have hnot : qhat ∉ T.tail.support := by
@@ -63,7 +63,7 @@ theorem prescribed_retained_connector {V : Type*} [Fintype V]
     exact h.1
   have htail : {y | y ∈ T.tail.support} = {y | y ∈ T.support} \ {qhat} := by
     ext y
-    simp only [Set.mem_setOf_eq, Set.mem_diff, Set.mem_singleton_iff]
+    simp only [Set.mem_ofPred_eq, Set.mem_sdiff, Set.mem_singleton_iff]
     rw [← hsupport, List.mem_cons]
     constructor
     · intro hy
@@ -95,7 +95,7 @@ theorem prescribed_retained_connector {V : Type*} [Fintype V]
       have hi0 : T.getVert i = (p.getVert i).val := by
         change (p.map (Embedding.induce U).toHom).getVert i = _
         rw [Walk.getVert_map]
-        simp [Embedding.coe_toHom, Embedding.induce, Embedding.comap_apply]
+        simp [Embedding.induce, Embedding.comap_apply]
       exact hi0.symm.trans hi
     have ha' : (G.induce U).Adj a (p.getVert i) := by
       change G.Adj qhat (p.getVert i).val

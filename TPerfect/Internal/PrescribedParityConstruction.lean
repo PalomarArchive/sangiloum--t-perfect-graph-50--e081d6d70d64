@@ -35,7 +35,7 @@ theorem covers_restrict {B X Y : Set V} (hc : covers G B X) (hYX : Y ⊆ X) :
 theorem ball_mono {a : V} {r s : ℕ} (hrs : r ≤ s) :
     closedBall G a r ⊆ closedBall G a s := by
   intro x hx
-  exact hx.trans (ENat.coe_le_coe.mpr hrs)
+  exact hx.trans (ENat.natCast_le_natCast.mpr hrs)
 
 theorem ball_move {a b : V} (hab : G.Adj a b) (r : ℕ) :
     closedBall G a r ⊆ closedBall G b (r + 1) := by
@@ -44,7 +44,7 @@ theorem ball_move {a b : V} (hab : G.Adj a b) (r : ℕ) :
   calc
     G.edist b x ≤ G.edist b a + G.edist a x := G.edist_triangle
     _ ≤ 1 + (r : ℕ∞) := add_le_add (le_of_eq (G.edist_eq_one_iff_adj.mpr hab.symm)) hx
-    _ = ((r + 1 : ℕ) : ℕ∞) := by simp only [ENat.coe_add, ENat.coe_one]; exact add_comm _ _
+    _ = ((r + 1 : ℕ) : ℕ∞) := by simp only [ENat.natCast_add, ENat.natCast_one]; exact add_comm _ _
 
 theorem neighbor_two {a b x : V} (hab : G.Adj a b) (hax : G.Adj a x) :
     x ∈ closedBall G b 2 := by
@@ -89,7 +89,7 @@ theorem conn_second {X0 : Set V} {w : V} (hc : (G.induce X0).Connected)
     (hw : w ∈ X0) : (G.induce ((X0 \ {w}) ∪ {w})).Connected := by
   have hset : (X0 \ {w}) ∪ {w} = X0 := by
     ext x
-    simp only [Set.mem_union, Set.mem_diff, Set.mem_singleton_iff]
+    simp only [Set.mem_union, Set.mem_sdiff, Set.mem_singleton_iff]
     constructor
     · rintro (h | rfl)
       · exact h.1
@@ -216,7 +216,7 @@ theorem e5_branch_containment {Cp X C : Set V} {q qp : V}
     · have he : v = qp := hv
       exact he ▸ hqp
   have h : (5 : ℕ∞) < G.edist q v := lt_of_not_ge hfar.2
-  exact (ENat.add_one_le_iff (ENat.coe_ne_top 5)).mpr h
+  exact (ENat.add_one_le_iff (ENat.natCast_ne_top 5)).mpr h
 
 
 end TPerfect.Internal.PrescribedParity

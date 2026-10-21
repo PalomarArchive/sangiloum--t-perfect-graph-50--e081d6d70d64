@@ -9,7 +9,7 @@ import TPerfect.Internal.GradingRouteFacts
 import TPerfect.Internal.GradingRoutePlain
 import TPerfect.Internal.GradingFarLevels
 import TPerfect.Internal.OddClosedWalk
-import Mathlib.Combinatorics.SimpleGraph.Walks.Subwalks
+import Mathlib.Combinatorics.SimpleGraph.Walk.Subwalks
 
 /-! The plain–plain closing paths, the source manuscript. -/
 
@@ -82,7 +82,7 @@ theorem closing_attach_near_end {V : Type*} [Fintype V] {G : SimpleGraph V}
     omega
   have hsub : ∀ x ∈ (p.take i).support, x ∈ p.support := by
     intro x hx
-    rw [Walk.take_support_eq_support_take_succ] at hx
+    rw [Walk.support_take] at hx
     exact List.mem_of_mem_take hx
   have hno : ∀ x ∈ (p.take i).support, G.Adj x b → x = p.getVert i := by
     intro x hx hxb
@@ -100,7 +100,7 @@ theorem closing_attach_near_end {V : Type*} [Fintype V] {G : SimpleGraph V}
   · rw [Walk.length_concat, Walk.take_length, Nat.min_eq_left hi.1]
     omega
   · intro x hx
-    simp only [Walk.support_concat, List.concat_eq_append, List.mem_append, List.mem_singleton] at hx
+    simp only [Walk.support_concat, List.mem_append, List.mem_singleton] at hx
     exact hx.elim (fun hx => Or.inl (hsub x hx)) Or.inr
 
 /-- The PP closing case produces two induced paths to the same covering vertex. -/
@@ -152,7 +152,7 @@ theorem closing_plain_plain_paths {V : Type*} [Fintype V]
   have hAsupp : ∀ x ∈ A.support, x ∈ C ∪ {q} := hsupport v hv
   have hDsupp : ∀ x ∈ D.support, x ∈ C ∪ {q} := by
     intro x hx
-    simp only [D, Walk.support_concat, List.concat_eq_append, List.mem_append,
+    simp only [D, Walk.support_concat, List.mem_append,
       List.mem_singleton] at hx
     exact hx.elim (hsupport u hu x) (fun h => h ▸ Or.inl v.property.1)
   have hearlyRoute (z : {z : V // z ∈ C ∧ 5 < G.edist q z})
@@ -180,7 +180,7 @@ theorem closing_plain_plain_paths {V : Type*} [Fintype V]
             (Walk.cons he Walk.nil)).getVert i =
             (p.map (Embedding.induce (C ∪ {q})).toHom).getVert i := by
         exact (Walk.getVert_append' _ _ i).trans
-          (if_pos (by simpa only [Walk.length_map] using hip))
+          (ite_eq_left (by simpa only [Walk.length_map] using hip))
       exact hget.trans (Walk.getVert_map _ _ _)
     rw [hpos]
     exact fun h => hv b hb hbv (p.getVert i)
@@ -195,7 +195,7 @@ theorem closing_plain_plain_paths {V : Type*} [Fintype V]
     have hile : i < (gradingRoute G B C q hs L W P u).length := by
       rw [grading_route_length_plain G B C q hs L W P u hu, hd]
       omega
-    simp only [D, Walk.concat_eq_append, Walk.getVert_append, if_pos hile]
+    simp only [D, Walk.concat_eq_append, Walk.getVert_append, ite_eq_left hile]
     exact hearlyRoute u hu hd i hit
   obtain ⟨S1, h1, hi1, hl1, hs1⟩ := closing_attach_near_end hs.1 A ha hai
     (fun hx => hbcq (hAsupp b hx)) hbv.symm hea

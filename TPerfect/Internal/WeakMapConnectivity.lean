@@ -26,7 +26,7 @@ theorem connected_of_surjective_adj_eq_or_adj {V W : Type*}
     (f : V → W) (hs : Function.Surjective f)
     (hf : ∀ x y, G.Adj x y → f x = f y ∨ H.Adj (f x) (f y)) : H.Connected := by
   obtain ⟨v⟩ := hc.nonempty
-  letI : Nonempty W := ⟨f v⟩
+  let : Nonempty W := ⟨f v⟩
   refine ⟨fun x y => ?_⟩
   obtain ⟨a, rfl⟩ := hs x
   obtain ⟨b, rfl⟩ := hs y

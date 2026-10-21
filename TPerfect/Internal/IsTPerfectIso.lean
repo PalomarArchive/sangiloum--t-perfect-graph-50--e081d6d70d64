@@ -44,7 +44,7 @@ theorem tStableSetPolytope_iso_pullback
   intro v C hC hodd
   let D := C.map e.toHom
   have hD : D.IsCycle :=
-    (Walk.map_isCycle_iff_of_injective e.injective).mpr hC
+    (Walk.isCycle_map_iff_of_injective e.injective).mpr hC
   have hlen : D.length = C.length := Walk.length_map _ _
   have hbound := hcycle _ D hD (by simpa only [hlen] using hodd)
   have hs : D.support.toFinset = C.support.toFinset.image e := by

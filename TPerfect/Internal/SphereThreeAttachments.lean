@@ -1,6 +1,6 @@
 module
 public import TPerfect.OddGirthAtLeast
-public import Mathlib.Combinatorics.SimpleGraph.Coloring
+public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 public import Mathlib.Combinatorics.SimpleGraph.Metric
 import TPerfect.Internal.SphereTerminalCarrier
 import TPerfect.Internal.SphereBipartiteConnector
@@ -125,7 +125,7 @@ theorem sphere_three_attachments {V : Type*} [Fintype V]
       intro hx
       have he : z.val = xP i ∨ z.val = xP j ∨ z.val = xP k := by
         by_contra hh
-        push_neg at hh
+        push Not at hh
         exact z.property ⟨hx, hh⟩
       have hec : c z.val = a := by
         rcases he with hi | hj | hk

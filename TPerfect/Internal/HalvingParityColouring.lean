@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.Metric
-public import Mathlib.Combinatorics.SimpleGraph.Coloring
+public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 public import Mathlib.Data.Finset.Lattice.Fold
 import TPerfect.Internal.HalvingLevelAdjacency
 
@@ -19,7 +19,7 @@ theorem halving_level_chromaticNumber_eq_zero {V : Type*} [Fintype V]
     obtain ⟨p, hp, hlen⟩ := hconn.exists_path_of_dist v x
     rw [← hlen]
     exact hp.length_lt
-  letI : IsEmpty {x : V | G.dist v x = i} := ⟨fun x => by
+  let : IsEmpty {x : V | G.dist v x = i} := ⟨fun x => by
     have hx := hdist x.val
     have hxi := x.property
     change G.dist v x.val = i at hxi
@@ -51,10 +51,10 @@ theorem halving_parity_colouring {V : Type*} [Fintype V]
     exact ((G.induce (L i)).colorable_of_fintype.mono (Fintype.card_subtype_le _)).chromaticNumber_le
   have hE : E ≠ ⊤ := by
     have hb : E ≤ (Fintype.card V : ℕ∞) := Finset.sup_le fun i _ => hbound i
-    exact ne_top_of_le_ne_top (ENat.coe_ne_top (Fintype.card V)) hb
+    exact ne_top_of_le_ne_top (ENat.natCast_ne_top (Fintype.card V)) hb
   have hO : O ≠ ⊤ := by
     have hb : O ≤ (Fintype.card V : ℕ∞) := Finset.sup_le fun i _ => hbound i
-    exact ne_top_of_le_ne_top (ENat.coe_ne_top (Fintype.card V)) hb
+    exact ne_top_of_le_ne_top (ENat.natCast_ne_top (Fintype.card V)) hb
   have even_colorable (i : ℕ) (hi : i < Fintype.card V) (he : Even i) :
       (G.induce (L i)).Colorable E.toNat := by
     apply (G.induce (L i)).colorable_chromaticNumber_of_fintype.mono
@@ -77,12 +77,12 @@ theorem halving_parity_colouring {V : Type*} [Fintype V]
       (x : V) (hx : G.dist v x = i) :
       color x = Sum.inl (ce i hi he ⟨x, hx⟩) := by
     subst i
-    simp only [color, dif_pos he]
+    simp only [color, dite_eq_left he]
   have color_odd (i : ℕ) (hi : i < Fintype.card V) (ho : Odd i)
       (x : V) (hx : G.dist v x = i) :
       color x = Sum.inr (co i hi ho ⟨x, hx⟩) := by
     subst i
-    simp only [color, dif_neg (Nat.not_even_iff_odd.mpr ho)]
+    simp only [color, dite_eq_right (Nat.not_even_iff_odd.mpr ho)]
   have same_level (x y : V) (hxy : G.Adj x y)
       (hpar : G.dist v x % 2 = G.dist v y % 2) : G.dist v y = G.dist v x := by
     by_contra hne
@@ -100,8 +100,8 @@ theorem halving_parity_colouring {V : Type*} [Fintype V]
       exact (ce (G.dist v x) (hdist x) hx).valid
         (show (G.induce (L (G.dist v x))).Adj ⟨x, rfl⟩ ⟨y, hlev⟩ from hxy)
         (Sum.inl.inj heq)
-    · simp only [color, dif_pos hx, dif_neg hy, Sum.inl_ne_inr] at heq
-    · simp only [color, dif_neg hx, dif_pos hy, Sum.inr_ne_inl] at heq
+    · simp only [color, dite_eq_left hx, dite_eq_right hy, Sum.inl_ne_inr] at heq
+    · simp only [color, dite_eq_right hx, dite_eq_left hy, Sum.inr_ne_inl] at heq
     · have hlev := same_level x y hxy (by
         rw [Nat.even_iff] at hx hy
         omega)
@@ -113,7 +113,7 @@ theorem halving_parity_colouring {V : Type*} [Fintype V]
   have hc : G.Colorable (E.toNat + O.toNat) := by
     simpa only [Fintype.card_sum, Fintype.card_fin] using c.colorable
   have hb := hc.chromaticNumber_le
-  simpa only [Nat.cast_add, ENat.coe_toNat hE, ENat.coe_toNat hO] using hb
+  simpa only [Nat.cast_add, ENat.natCast_toNat hE, ENat.natCast_toNat hO] using hb
 
 end TPerfect.Internal
 end

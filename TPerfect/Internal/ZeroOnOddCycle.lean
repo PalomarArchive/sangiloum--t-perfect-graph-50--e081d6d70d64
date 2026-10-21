@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.Paths
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Tactic
 
@@ -47,8 +47,8 @@ private theorem zero_root_cycle_sum_bound
         linarith only [hprev, hp]
     simpa only [hlen] using hpartial k (by omega)
   · intro a ha b hb hab
-    exact hC.getVert_injOn' (by have := Finset.mem_range.mp ha; simp only [Set.mem_setOf_eq]; omega)
-      (by have := Finset.mem_range.mp hb; simp only [Set.mem_setOf_eq]; omega) hab
+    exact hC.getVert_injOn' (by have := Finset.mem_range.mp ha; simp only [Set.mem_ofPred_eq]; omega)
+      (by have := Finset.mem_range.mp hb; simp only [Set.mem_ofPred_eq]; omega) hab
 
 /-- The edge inequalities imply the odd-cycle inequality if one cycle coordinate is zero. -/
 theorem odd_cycle_sum_le_of_zero

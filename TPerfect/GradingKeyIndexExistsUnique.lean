@@ -12,7 +12,7 @@ theorem key_index_existsUnique :
     (hs : is_extension_setting G B C q)
     (L : GradingListing G C q hs.2.2.2)
     (z : {z : V // z ∈ C ∧ 5 < G.edist q z})
-    (hk : is_keyed G B C q hs z),
+    (_hk : is_keyed G B C q hs z),
     ∃! i : Fin L.length,
       (∃ b ∈ B, G.Adj b z.val ∧ G.Adj (L.enumeration i).val.val b) ∧
       ∀ j : Fin L.length,

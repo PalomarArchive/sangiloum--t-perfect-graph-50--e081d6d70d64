@@ -1,5 +1,5 @@
 module
-public import Mathlib.Data.Prod.Lex
+public import Mathlib.Order.Prod.Lex.Basic
 public import TPerfect.SameGradingBlock
 
 @[expose] public section

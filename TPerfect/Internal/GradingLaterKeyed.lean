@@ -64,7 +64,7 @@ theorem grading_later_keyed {V : Type*} [Fintype V]
         omega)
     · have hkw : is_keyed G B C q hs w := hpw
       have horder := he
-      simp only [grading_earlier, gradingBlockCode, dif_neg hk, dif_neg hkw,
+      simp only [grading_earlier, gradingBlockCode, dite_eq_right hk, dite_eq_right hkw,
         Prod.lex_def, lt_self_iff_false, false_or, true_and] at horder
       have hindex : keyIndex G B C q hs L z hk < keyIndex G B C q hs L w hkw := by
         rcases horder with hlt | ⟨_, hlt⟩

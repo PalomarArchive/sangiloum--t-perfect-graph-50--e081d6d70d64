@@ -30,7 +30,7 @@ theorem tContraction_path_avoiding_center {V : Type*} [Finite V] (G : SimpleGrap
     calc
       (I.map f).support = I.support.map f := Walk.support_map f I
       _ = I.support.map ((Quotient.mk (closedStarSetoid G u)) ∘ Subtype.val) := by
-        simp [f, List.map_congr_left]
+        simp [f]
       _ = P.support.map (Quotient.mk (closedStarSetoid G u)) := by
         rw [← List.map_map, hP]
 

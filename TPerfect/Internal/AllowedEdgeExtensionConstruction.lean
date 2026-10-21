@@ -27,7 +27,7 @@ theorem allowed_edge_extension_construction {V : Type*} [Fintype V]
     (hallowed : gradingAllowedEdge G B C q hs L W P u v)
     (U : Set V)
     (hUfar : ∀ z ∈ U, z ∈ C ∧ 5 < G.edist q z)
-    (hUne : U.Nonempty)
+    (_hUne : U.Nonempty)
     (hUconn : (G.induce U).Connected)
     (hUlater : ∀ (z : V) (hz : z ∈ U),
       grading_earlier G B C q hs L u ⟨z, hUfar z hz⟩ ∧

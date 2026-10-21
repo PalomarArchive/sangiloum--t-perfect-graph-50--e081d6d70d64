@@ -50,13 +50,13 @@ theorem core_component_level_image_eq_edist_sphere
       ← (C.connected_toSimpleGraph v y).coe_dist_eq_edist, hy]
   · intro hx
     have hr : G.Reachable v.val x :=
-      SimpleGraph.reachable_of_edist_ne_top (by rw [hx]; exact ENat.coe_ne_top t)
+      SimpleGraph.reachable_of_edist_ne_top (by rw [hx]; exact ENat.natCast_ne_top t)
     have hxC : x ∈ C.supp := by
       rw [C.mem_supp_iff x]
       exact (SimpleGraph.ConnectedComponent.sound hr).symm.trans v.property
     refine ⟨⟨x, hxC⟩, ?_, rfl⟩
     change C.toSimpleGraph.dist v ⟨x, hxC⟩ = t
-    apply ENat.coe_inj.mp
+    apply ENat.natCast_inj.mp
     rw [(C.connected_toSimpleGraph v ⟨x, hxC⟩).coe_dist_eq_edist,
       core_component_edist_eq G C v ⟨x, hxC⟩]
     exact hx

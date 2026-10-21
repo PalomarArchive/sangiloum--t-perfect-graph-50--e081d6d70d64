@@ -10,7 +10,7 @@ import TPerfect.Internal.GradingRoutePrefix
 import TPerfect.Internal.GradingRouteConcat
 import TPerfect.Internal.GradingRoutePlain
 import TPerfect.Internal.GradingBlockCore
-import Mathlib.Combinatorics.SimpleGraph.Walks.Subwalks
+import Mathlib.Combinatorics.SimpleGraph.Walk.Subwalks
 import Lean.Elab.Tactic.Omega
 
 /-! The far mixed allowed-edge case ending at the keyed vertex,
@@ -102,7 +102,6 @@ theorem allowed_edge_mixed_target_keyed_far_routes {V : Type*} [Fintype V]
     intro a ha
     apply (grading_route_plain_support_iff G B C q hs L W P u hu a.val).mpr
     left
-    change a.val ∈ ((P.1 u hu).val.map (Embedding.induce (C ∪ {q})).toHom).support
     rw [Walk.support_map, List.mem_map]
     exact ⟨a, ha, rfl⟩
   by_cases hzy : G.Adj z.val v.val
@@ -205,7 +204,7 @@ theorem allowed_edge_mixed_target_keyed_far_routes {V : Type*} [Fintype V]
       omega
     · exact fun _ hx => Or.inr hx
     · intro x hx
-      simp only [Walk.support_concat, List.concat_eq_append, List.mem_append,
+      simp only [Walk.support_concat, List.mem_append,
         List.mem_singleton] at hx
       rcases hx with hx | rfl
       · exact Or.inl hx

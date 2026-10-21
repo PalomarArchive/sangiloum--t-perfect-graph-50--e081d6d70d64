@@ -17,7 +17,7 @@ theorem isTPerfect_tContraction {V : Type*} [Fintype V]
     letI := Fintype.ofFinite (Quotient (closedStarSetoid G v))
     IsTPerfect (tContraction G v hs) := by
   classical
-  letI := Fintype.ofFinite (Quotient (closedStarSetoid G v))
+  let := Fintype.ofFinite (Quotient (closedStarSetoid G v))
   change stableSetPolytope (tContraction G v hs) = tStableSetPolytope (tContraction G v hs)
   apply Set.Subset.antisymm
   · exact fun _ hx => stableSetPolytope_subset_tStableSetPolytope _ hx

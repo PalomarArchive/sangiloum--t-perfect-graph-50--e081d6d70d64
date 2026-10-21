@@ -24,13 +24,13 @@ theorem grading_stage_eq_depth_of_plain (hp : is_plain G B C q hs z) :
     gradingStage G B C q hs L z =
       internalDepth G C q hs.2.2.2 ⟨z.val, Or.inl z.property.1⟩ := by
   classical
-  simp only [gradingStage, dif_pos hp]
+  simp only [gradingStage, dite_eq_left hp]
 
 /-- A keyed vertex has stage equal to its key depth plus three. -/
 theorem grading_stage_eq_key_depth_add_three (hk : is_keyed G B C q hs z) :
     gradingStage G B C q hs L z = keyDepth G B C q hs L z hk + 3 := by
   classical
-  simp only [gradingStage, dif_neg hk]
+  simp only [gradingStage, dite_eq_right hk]
 
 /-- The lower key-depth bound in the sealed Routes theorem gives stage at least seven. -/
 theorem grading_stage_ge_seven_of_keyed (hk : is_keyed G B C q hs z) :

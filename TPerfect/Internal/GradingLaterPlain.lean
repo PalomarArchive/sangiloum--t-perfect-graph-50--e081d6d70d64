@@ -56,7 +56,7 @@ theorem grading_later_plain {V : Type*} [Fintype V]
     omega
   by_cases hpw : is_plain G B C q hs w
   · have horder := hearlier
-    simp only [grading_earlier, gradingBlockCode, dif_pos hp, dif_pos hpw,
+    simp only [grading_earlier, gradingBlockCode, dite_eq_left hp, dite_eq_left hpw,
       Prod.lex_def, lt_self_iff_false, false_or, true_and] at horder
     rw [grading_stage_eq_depth_of_plain G B C q hs L z hp,
       grading_stage_eq_depth_of_plain G B C q hs L w hpw] at horder
@@ -82,7 +82,7 @@ theorem grading_later_plain {V : Type*} [Fintype V]
         internalDepth G C q hs.2.2.2 wU - 3
       omega
   · have horder := hearlier
-    simp only [grading_earlier, gradingBlockCode, dif_pos hp, dif_neg hpw,
+    simp only [grading_earlier, gradingBlockCode, dite_eq_left hp, dite_eq_right hpw,
       Prod.lex_def] at horder
     have hstage : gradingStage G B C q hs L z < gradingStage G B C q hs L w := by
       rcases horder with hlt | ⟨_, htag⟩

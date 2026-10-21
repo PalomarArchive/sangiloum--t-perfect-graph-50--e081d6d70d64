@@ -75,7 +75,7 @@ theorem allowed_edge_extension_base {V : Type*} [Fintype V]
       · exact (hUfar x hx).2
       · have heq : x = v.val := hx
         exact heq.symm ▸ v.property.2
-    exact (ENat.add_one_le_iff (ENat.coe_ne_top 5)).mpr hx5
+    exact (ENat.add_one_le_iff (ENat.natCast_ne_top 5)).mpr hx5
   exact ⟨w₀, hw₀, hsubB, hcommon, fun x hx => (hUfar x hx).1,
     ⟨v.property.1, hvnot⟩, hconn, hcover, hfar, hr.2.2.2.2.2⟩
 

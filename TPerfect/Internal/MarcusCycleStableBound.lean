@@ -23,8 +23,8 @@ theorem marcus_cycle_stable_bound
   have hf : Function.Injective f := by
     intro i j hij
     apply Fin.ext
-    exact hC.getVert_injOn' (by have := i.isLt; simp only [Set.mem_setOf_eq]; omega)
-      (by have := j.isLt; simp only [Set.mem_setOf_eq]; omega) hij
+    exact hC.getVert_injOn' (by have := i.isLt; simp only [Set.mem_ofPred_eq]; omega)
+      (by have := j.isLt; simp only [Set.mem_ofPred_eq]; omega) hij
   have hadj (i : Fin (2 * ℓ + 1)) : G.Adj (f i) (f (e i)) := by
     obtain ⟨k, hk⟩ := i
     by_cases h : k < 2 * ℓ
@@ -52,7 +52,7 @@ theorem marcus_cycle_stable_bound
     omega
   have hvertices : (↑(A.image f) : Set V) = S ∩ {w | w ∈ C.support} := by
     ext w
-    simp only [Finset.mem_coe, Set.mem_inter_iff, Set.mem_setOf_eq]
+    simp only [Finset.mem_coe, Set.mem_inter_iff, Set.mem_ofPred_eq]
     constructor
     · intro hw
       obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hw

@@ -43,7 +43,7 @@ theorem minimal_connector_terminal_branch {V : Type*} [Fintype V]
       exact x.property _ (hexy.trans hey)
     exact (p.induce K hpK).reachable
   have hK : (G.induce K).Connected := by
-    letI : Nonempty K := ⟨⟨v, hvK⟩⟩
+    let : Nonempty K := ⟨⟨v, hvK⟩⟩
     exact ⟨fun x y => (hreach x).trans (hreach y).symm⟩
   let U : Finset V := K.toFinset
   have hSU : S ⊆ U := by

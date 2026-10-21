@@ -20,7 +20,7 @@ theorem walk_induce_length {V : Type*} {G : SimpleGraph V} {a b : V}
 theorem walk_induce_isCycle {V : Type*} {G : SimpleGraph V} {a : V}
     (p : G.Walk a a) (S : Set V) (hs : ∀ x ∈ p.support, x ∈ S)
     (hc : p.IsCycle) : (p.induce S hs).IsCycle := by
-  apply (Walk.map_isCycle_iff_of_injective (f := (Embedding.induce S).toHom)
+  apply (Walk.isCycle_map_iff_of_injective (f := (Embedding.induce S).toHom)
     Subtype.val_injective).mp
   rw [Walk.map_induce]
   exact hc

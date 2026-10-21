@@ -65,7 +65,7 @@ private theorem closing_keyed_prefix_to_witness {V : Type*} [Fintype V]
     rw [hlen]
     rfl
   · intro x hx
-    simp only [Walk.support_concat, List.concat_eq_append, List.mem_append,
+    simp only [Walk.support_concat, List.mem_append,
       List.mem_singleton] at hx
     exact hx.elim (fun h => Or.inl (hsupp x h)) Or.inr
 
@@ -131,7 +131,7 @@ private theorem closing_keyed_keyed_ordered {V : Type*} [Fintype V]
   by_cases hzb : G.Adj z b
   · have hno : ∀ x ∈ Au.support, G.Adj x b → x = z := by
       intro x hx hxb
-      simp only [Au, Walk.support_concat, List.concat_eq_append, List.mem_append,
+      simp only [Au, Walk.support_concat, List.mem_append,
         List.mem_singleton] at hx
       exact hx.elim (fun hx => (hnoprefix x hx hxb).elim) id
     obtain ⟨hS2, hS2i⟩ := isPath_and_isInduced_concat_of_no_chord Au hAu hAui
@@ -208,7 +208,7 @@ private theorem closing_keyed_keyed_ordered {V : Type*} [Fintype V]
       · exact Or.inl hx
       · exact Or.inr (Set.mem_insert b {z})
     · intro x hx
-      simp only [Walk.support_concat, List.concat_eq_append, List.mem_append,
+      simp only [Walk.support_concat, List.mem_append,
         List.mem_singleton] at hx
       rcases hx with hx | rfl
       · rcases hDsupp x hx with hx | rfl

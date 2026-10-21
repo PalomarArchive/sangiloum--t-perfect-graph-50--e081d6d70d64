@@ -1,6 +1,6 @@
 module
 public import TPerfect.TMinor
-public import Mathlib.Combinatorics.SimpleGraph.Coloring
+public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 import TPerfect.Internal.TContractionFacts
 import TPerfect.Internal.WeakMapConnectivity
 import Mathlib.Tactic
@@ -82,10 +82,10 @@ theorem bipartite_attachment_contract_step {V : Type*} [Fintype V]
     intro x hx
     have ht := hstarT x hx
     dsimp only [f]
-    rw [dif_pos ht]
+    rw [dite_eq_left ht]
     rcases hx with rfl | hx
-    · rw [if_pos rfl]
-    · rw [if_neg hx.ne.symm]
+    · rw [ite_eq_left rfl]
+    · rw [ite_eq_right hx.ne.symm]
       exact hncol x hx
   have frel : ∀ x y, (closedStarSetoid G v.val).r x y → f x = f y := by
     intro x y h
@@ -96,14 +96,14 @@ theorem bipartite_attachment_contract_step {V : Type*} [Fintype V]
   have cfmk (x : V) : cf (mk x) = f x := rfl
   have fzero (z : T) : f z.val = 0 ↔ z.val ≠ v.val ∧ col z = 0 := by
     dsimp only [f]
-    rw [dif_pos z.property]
+    rw [dite_eq_left z.property]
     by_cases he : z.val = v.val
     · simp [he]
-    · rw [if_neg he]
+    · rw [ite_eq_right he]
       simp only [he, ne_eq, not_false_eq_true, true_and]
   have fone (z : T) (hz : col z = 1) : f z.val = 1 := by
     dsimp only [f]
-    rw [dif_pos z.property]
+    rw [dite_eq_left z.property]
     split_ifs <;> simp only [hz]
   have fproper : ∀ a b : T, H.Adj (mk a.val) (mk b.val) → f a.val ≠ f b.val := by
     intro a b hab he
@@ -129,8 +129,8 @@ theorem bipartite_attachment_contract_step {V : Type*} [Fintype V]
       intro hh
       have hvx : mk x = mk v.val := (closed_star_mk_eq_hub_iff G v.val x).mpr (Or.inr (hh ▸ hxy.symm))
       exact hne (hxa.symm.trans (hvx.trans ((congrArg mk hh).symm.trans hyb)))
-    have hfcx : f x = col ⟨x, hxT⟩ := by simp only [f, dif_pos hxT, if_neg hxv]
-    have hfcy : f y = col ⟨y, hyT⟩ := by simp only [f, dif_pos hyT, if_neg hyv]
+    have hfcx : f x = col ⟨x, hxT⟩ := by simp only [f, dite_eq_left hxT, ite_eq_right hxv]
+    have hfcy : f y = col ⟨y, hyT⟩ := by simp only [f, dite_eq_left hyT, ite_eq_right hyv]
     exact col.valid (show (G.induce T).Adj ⟨x, hxT⟩ ⟨y, hyT⟩ from hxy)
       (hfcx.symm.trans (hfv.trans hfcy))
   let col' : (H.induce T').Coloring (Fin 2) := Coloring.mk (fun z => cf z.val) (by
@@ -204,9 +204,9 @@ theorem bipartite_attachment_contract_step {V : Type*} [Fintype V]
     refine ⟨⟨⟨⟨x, hx⟩, hxc⟩, hxv⟩, ?_⟩
     exact Subtype.ext (Subtype.ext hxz)
   have hcard : Nat.card Z' < Nat.card Z := by
-    letI : Fintype Z := Fintype.ofFinite Z
-    letI : Fintype Zminus := Fintype.ofFinite Zminus
-    letI : Fintype Z' := Fintype.ofFinite Z'
+    let : Fintype Z := Fintype.ofFinite Z
+    let : Fintype Zminus := Fintype.ofFinite Zminus
+    let : Fintype Z' := Fintype.ofFinite Z'
     rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
     exact (Fintype.card_le_of_surjective g hg).trans_lt
       (Fintype.card_subtype_lt (x := (⟨v, hv⟩ : Z)) (by simp))

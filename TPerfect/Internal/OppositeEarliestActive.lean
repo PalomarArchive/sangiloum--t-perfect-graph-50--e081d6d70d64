@@ -58,14 +58,14 @@ theorem opposite_earliest_active {V : Type*} [Fintype V]
   have hactive := opposite_active_budget G B C q hs L W P c hc hpotential
   change ((c + 1).toNat : ℕ∞) ≤ (G.induce F).chromaticNumber at hactive
   have hfin : (G.induce F).chromaticNumber ≠ ⊤ :=
-    ne_top_of_le_ne_top (ENat.coe_ne_top _) (G.induce F).chromaticNumber_le_card
+    ne_top_of_le_ne_top (ENat.natCast_ne_top _) (G.induce F).chromaticNumber_le_card
   have hnat : (c + 1).toNat ≤ (G.induce F).chromaticNumber.toNat := by
-    simpa only [ENat.toNat_coe] using ENat.toNat_le_toNat hactive hfin
+    simpa only [ENat.toNat_natCast] using ENat.toNat_le_toNat hactive hfin
   have hpos : 0 < (G.induce F).chromaticNumber.toNat := by
     have hcpos : 0 < (c + 1).toNat := by omega
     omega
   obtain ⟨H, hH⟩ := exists_component_chromaticNumber_eq (G.induce F) hpos
-  letI : Fintype H.supp := Fintype.ofFinite _
+  let : Fintype H.supp := Fintype.ofFinite _
   let far := fun z : H.supp =>
     (⟨z.val.val, by
       obtain ⟨a, ha, _⟩ := z.val.property
@@ -73,7 +73,7 @@ theorem opposite_earliest_active {V : Type*} [Fintype V]
   let code := fun z : H.supp => TPerfect.gradingBlockCode G B C q hs L (far z)
   let lexCode := fun z : H.supp =>
     (toLex ((code z).1, toLex (code z).2) : ℕ ×ₗ (ℕ ×ₗ Fin L.length))
-  letI : Nonempty H.supp := H.connected_toSimpleGraph.nonempty
+  let : Nonempty H.supp := H.connected_toSimpleGraph.nonempty
   obtain ⟨z₀, _, hmin⟩ := Finset.exists_min_image Finset.univ lexCode Finset.univ_nonempty
   have code_eq_of_lex_eq {a b : H.supp} (heq : lexCode a = lexCode b) :
       code a = code b := by

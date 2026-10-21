@@ -32,10 +32,10 @@ theorem tContraction_mem_stableSetPolytope_of_lift {V : Type*} [Fintype V]
     letI := Fintype.ofFinite (Quotient (closedStarSetoid G v))
     x ∈ stableSetPolytope (tContraction G v hs) := by
   classical
-  letI := Fintype.ofFinite (Quotient (closedStarSetoid G v))
+  let := Fintype.ofFinite (Quotient (closedStarSetoid G v))
   obtain ⟨ι, fi, z, w, hz, _, hw, hsum, heq⟩ :=
     eq_pos_convex_span_of_mem_convexHull hy
-  letI := fi
+  let := fi
   have hz' : ∀ i, ∃ S : Set V, G.IsIndepSet S ∧
       ∀ a, z i a = if a ∈ S then 1 else 0 := fun i => hz ⟨i, rfl⟩
   choose S hS hzS using hz'
@@ -59,7 +59,7 @@ theorem tContraction_mem_stableSetPolytope_of_lift {V : Type*} [Fintype V]
     linarith only [this]
   have hpattern (i : ι) (a : V) (ha : G.Adj v a) (hv : v ∉ S i) : a ∈ S i := by
     have ht := htight i a ha
-    rw [hzS i v, hzS i a, if_neg hv] at ht
+    rw [hzS i v, hzS i a, ite_eq_right hv] at ht
     by_contra hn
     simp [hn] at ht
   let T (i : ι) : Set (Quotient (closedStarSetoid G v)) :=
@@ -101,12 +101,12 @@ theorem tContraction_mem_stableSetPolytope_of_lift {V : Type*} [Fintype V]
       rw [he]
       simp_rw [hfv, mul_sub, mul_one]
       rw [Finset.sum_sub_distrib, hsum, heval]
-      simp only [tContractionLift, if_true]
+      simp only [tContractionLift, ite_true]
       ring
-    · push_neg at ha
+    · push Not at ha
       simp_rw [hfo _ a ha.1 ha.2]
       rw [heval]
-      simp only [tContractionLift, if_neg ha.1]
+      simp only [tContractionLift, ite_eq_right ha.1]
 
 end TPerfect.Internal
 end

@@ -31,9 +31,9 @@ theorem core_high_level {V : Type*} [Fintype V]
       apply Finset.sup_le
       intro i _
       have hfin : (G.induce {x : V | G.dist v x = i}).chromaticNumber ≠ ⊤ :=
-        ne_top_of_le_ne_top (ENat.coe_ne_top _)
+        ne_top_of_le_ne_top (ENat.natCast_ne_top _)
           SimpleGraph.chromaticNumber_le_card
-      rw [← ENat.coe_toNat hfin]
+      rw [← ENat.natCast_toNat hfin]
       exact_mod_cast (show
         (G.induce {x : V | G.dist v x = i}).chromaticNumber.toNat ≤ 22 by
         have := hlow i
@@ -44,7 +44,7 @@ theorem core_high_level {V : Type*} [Fintype V]
             (fun i => (G.induce {x : V | G.dist v x = i}).chromaticNumber) := hbound
         _ ≤ 2 * (22 : ℕ∞) := mul_le_mul_right hmax 2
         _ = 44 := by norm_num
-    have : G.chromaticNumber.toNat ≤ (44 : ℕ) := ENat.toNat_le_of_le_coe hle
+    have : G.chromaticNumber.toNat ≤ (44 : ℕ) := ENat.toNat_le_of_le_natCast hle
     omega
   obtain ⟨t, htχ⟩ := hex
   refine ⟨t, ?_, htχ⟩
@@ -58,7 +58,7 @@ theorem core_high_level {V : Type*} [Fintype V]
     exact False.elim
       ((G.isIndepSet_iff.mp hindep) x.property y.property hxy'.ne hxy')
   have : (G.induce {x : V | G.dist v x = t}).chromaticNumber.toNat ≤ (1 : ℕ) :=
-    ENat.toNat_le_of_le_coe hc.chromaticNumber_le
+    ENat.toNat_le_of_le_natCast hc.chromaticNumber_le
   omega
 
 end TPerfect.Internal

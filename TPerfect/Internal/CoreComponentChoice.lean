@@ -26,11 +26,11 @@ theorem core_component_choice {V : Type*} [Fintype V]
   classical
   have hV : Nonempty V := by
     by_contra h
-    haveI : IsEmpty V := not_nonempty_iff.mp h
+    have : IsEmpty V := not_nonempty_iff.mp h
     simp only [G.chromaticNumber_eq_zero_of_isEmpty, ENat.toNat_zero,
       Nat.reduceLeDiff] at hchi
-  letI : Nonempty V := hV
-  letI : Fintype G.ConnectedComponent := Fintype.ofFinite _
+  let : Nonempty V := hV
+  let : Fintype G.ConnectedComponent := Fintype.ofFinite _
   obtain ⟨C, _, hmax⟩ := Finset.exists_max_image Finset.univ
     (fun C : G.ConnectedComponent => C.toSimpleGraph.chromaticNumber)
     Finset.univ_nonempty
@@ -38,7 +38,7 @@ theorem core_component_choice {V : Type*} [Fintype V]
     apply le_antisymm (SimpleGraph.chromaticNumber_mono_of_hom C.toSimpleGraph_hom)
     apply SimpleGraph.chromaticNumber_le_of_forall_imp
     intro n hn
-    apply SimpleGraph.colorable_iff_forall_connectedComponents.mpr
+    apply SimpleGraph.colorable_iff_forall_connectedComponent.mpr
     intro D
     apply SimpleGraph.chromaticNumber_le_iff_colorable.mp
     exact (hmax D (Finset.mem_univ D)).trans hn.chromaticNumber_le

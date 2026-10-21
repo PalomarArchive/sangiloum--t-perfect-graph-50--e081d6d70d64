@@ -6,7 +6,7 @@ import TPerfect.Internal.OddClosedWalk
 import TPerfect.Internal.JointComponentAnchors
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.Metric
-public import Mathlib.Combinatorics.SimpleGraph.Coloring
+public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 
 /-! Odd distances to component anchors in the joint lemma, the source manuscript. -/

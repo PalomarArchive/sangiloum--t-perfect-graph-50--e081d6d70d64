@@ -30,7 +30,7 @@ theorem same_grading_block_iff {V : Type*} [Fintype V]
   · by_cases hw : is_plain G B C q hs w
     · simp only [same_grading_block, gradingBlockCode, gradingStage, Prod.mk.injEq,
         Nat.zero_ne_one, false_and, and_false, is_keyed,
-        hz, hw, dite_true, dite_false, not_true_eq_false, not_false_eq_true, exists_false,
+        hz, hw, dite_true, dite_false, not_true_eq_false, exists_false,
         IsEmpty.exists_iff, false_or]
     · simp only [same_grading_block, gradingBlockCode, gradingStage, Prod.mk.injEq, true_and,
         is_keyed, hz, hw, dite_false,

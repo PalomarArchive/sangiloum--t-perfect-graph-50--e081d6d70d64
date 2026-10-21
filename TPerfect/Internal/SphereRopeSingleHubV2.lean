@@ -30,19 +30,19 @@ theorem sphere_rope_single_hub_v2 {V : Type w} [Fintype V]
   classical
   obtain ⟨U,instU,H,hm,a,b,c,A,B,D,ha,hb,hd,hcy,hind,T,hdis,hwhole,hconn,col,hanti,
     has,hbs,hcs⟩ := sphere_rope_induced_geometry_v2 G ho u t ht hrope
-  letI : Fintype U := instU
+  let : Fintype U := instU
   let C := A.append (B.append D)
   let R : Set U := {x | x ∈ C.support}
   have hdR : Disjoint R T := Set.disjoint_left.mpr (fun x hx ht => hdis x ht hx)
   obtain ⟨W,instW,K,e,hub,hmK,hhub,hwK,hsp⟩ :=
     bipartite_attachment_collapse H R T hdR hwhole col hconn hanti
-  letI : Fintype W := instW
+  let : Fintype W := instW
   have hRA : ∀ x ∈ A.support, x ∈ R := by
-    intro x hx; simp only [R,C,Set.mem_setOf_eq,Walk.mem_support_append_iff]; exact Or.inl hx
+    intro x hx; simp only [R,C,Set.mem_ofPred_eq,Walk.mem_support_append_iff]; exact Or.inl hx
   have hRB : ∀ x ∈ B.support, x ∈ R := by
-    intro x hx; simp only [R,C,Set.mem_setOf_eq,Walk.mem_support_append_iff]; exact Or.inr (Or.inl hx)
+    intro x hx; simp only [R,C,Set.mem_ofPred_eq,Walk.mem_support_append_iff]; exact Or.inr (Or.inl hx)
   have hRD : ∀ x ∈ D.support, x ∈ R := by
-    intro x hx; simp only [R,C,Set.mem_setOf_eq,Walk.mem_support_append_iff]; exact Or.inr (Or.inr hx)
+    intro x hx; simp only [R,C,Set.mem_ofPred_eq,Walk.mem_support_append_iff]; exact Or.inr (Or.inr hx)
   let ar : R := ⟨a,hRA a A.start_mem_support⟩
   let br : R := ⟨b,hRB b B.start_mem_support⟩
   let cr : R := ⟨c,hRD c D.start_mem_support⟩

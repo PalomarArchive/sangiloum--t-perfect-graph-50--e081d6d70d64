@@ -66,7 +66,7 @@ theorem sphere_rope_induced_geometry_v2 {V : Type w} [Fintype V]
     · rintro ⟨y,hy,he⟩
       exact (Subtype.ext he) ▸ hy
   have hcy' : C'.IsCycle := by
-    apply (Walk.map_isCycle_iff_of_injective (f := (Embedding.induce S).toHom)
+    apply (Walk.isCycle_map_iff_of_injective (f := (Embedding.induce S).toHom)
       Subtype.val_injective).mp
     rw [hmap]
     exact hcy

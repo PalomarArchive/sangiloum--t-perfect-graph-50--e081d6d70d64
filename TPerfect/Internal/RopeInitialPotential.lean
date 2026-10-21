@@ -38,7 +38,7 @@ theorem rope_initial_potential {V : Type*} [Fintype V]
     intro v c hc hodd
     exact (by norm_num : 2 * 5 + 3 ≤ 15).trans (ho v c hc hodd)
   have hCχ12 : (12 : ℕ∞) ≤ (G.induce Cstar).chromaticNumber :=
-    (ENat.coe_le_coe.mpr hCχ).trans (ENat.coe_toNat_le_self _)
+    (ENat.natCast_le_natCast.mpr hCχ).trans (ENat.natCast_toNat_le_self _)
   have hCχ3 : (3 : ℕ∞) ≤ (G.induce Cstar).chromaticNumber :=
     (by norm_num : (3 : ℕ∞) ≤ 12).trans hCχ12
   have hsub :=
@@ -46,11 +46,11 @@ theorem rope_initial_potential {V : Type*} [Fintype V]
       G 5 Cstar q1 hodd13).2 hCχ3
   have hminus : (11 : ℕ∞) ≤ (G.induce Cstar).chromaticNumber - 1 := by
     calc
-      (11 : ℕ∞) = (12 : ℕ∞) - 1 := (ENat.coe_sub 12 1).symm
+      (11 : ℕ∞) = (12 : ℕ∞) - 1 := (ENat.natCast_sub 12 1).symm
       _ ≤ (G.induce Cstar).chromaticNumber - 1 := tsub_le_tsub_right hCχ12 1
   have hfar := rope_initial_ball_bound G Cstar q1 ho hCχ
   have hpot : 11 ≤ TPerfect.potential G Cstar q1 :=
-    (ENat.coe_le_coe.mpr hfar).trans (ENat.coe_toNat_le_self _)
+    (ENat.natCast_le_natCast.mpr hfar).trans (ENat.natCast_toNat_le_self _)
   exact ⟨Y, hYX, hCY, hYχ, o, s, Cstar, Bstar, q1,
     hCχ, hrope, hext, rfl, hsub, hminus, hpot⟩
 

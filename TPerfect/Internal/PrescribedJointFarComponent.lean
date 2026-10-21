@@ -70,9 +70,9 @@ theorem prescribed_far_component_of_joint_bound {V : Type*} [Fintype V] (G : Sim
       _ = ((G.induce S).induce YS).chromaticNumber := chromaticNumber_nested_induce (G.induce S) Wᶜ Y
       _ = (G.induce YV).chromaticNumber := chromaticNumber_nested_induce G S YS
   have hfin : (G.induce YV).chromaticNumber ≠ ⊤ :=
-    ne_top_of_le_ne_top (ENat.coe_ne_top _) (G.induce YV).chromaticNumber_le_card
+    ne_top_of_le_ne_top (ENat.natCast_ne_top _) (G.induce YV).chromaticNumber_le_card
   have hnat : c.toNat ≤ (G.induce YV).chromaticNumber.toNat := by
-    simpa only [ENat.toNat_coe] using ENat.toNat_le_toNat hYchi hfin
+    simpa only [ENat.toNat_natCast] using ENat.toNat_le_toNat hYchi hfin
   obtain ⟨CD, hCD⟩ := exists_component_chromaticNumber_eq (G.induce YV) (by omega)
   let D : Set V := Subtype.val '' CD.supp
   refine ⟨D, ?_, ?_, (prescribedInduceImageIso G YV CD.supp).connected_iff.mp CD.connected_toSimpleGraph, ?_⟩

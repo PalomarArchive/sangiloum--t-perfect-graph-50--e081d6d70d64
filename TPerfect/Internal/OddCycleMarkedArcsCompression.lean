@@ -18,7 +18,7 @@ private theorem same_rim_cycle {V : Type*} [Finite V] {G : SimpleGraph V} {a b :
   classical
   have hdn : ¬D.Nil := by
     intro hn
-    have hz := Walk.nil_iff_length_eq.mp hn
+    have hz := Walk.length_eq_zero_iff.mpr hn
     have := hc.three_le_length
     omega
   have htailC : C.support.toFinset = C.support.tail.toFinset := by
@@ -49,12 +49,12 @@ private theorem compress_arc {V : Type*} [Finite V] [DecidableEq V] (G : SimpleG
   classical
   by_cases hu : u ∈ P.support
   · obtain ⟨Q, hl, hsup⟩ := tContraction_internal_path G u hs P hp hu hua hub
-    refine ⟨Q, ?_, by simpa only [if_pos hu] using hl, hsup⟩
+    refine ⟨Q, ?_, by simpa only [ite_eq_left hu] using hl, hsup⟩
     rw [Nat.odd_iff] at ho ⊢
     omega
   · obtain ⟨Q, hl, hsup⟩ := tContraction_path_avoiding_center G u hs P
       (fun x hx he => hu (he ▸ hx))
-    refine ⟨Q, hl.symm ▸ ho, by simp only [if_neg hu, Nat.add_zero, hl], ?_⟩
+    refine ⟨Q, hl.symm ▸ ho, by simp only [ite_eq_right hu, Nat.add_zero, hl], ?_⟩
     intro z
     rw [hsup, List.mem_map]
     exact ⟨fun ⟨x, hx, he⟩ => ⟨x, hx, he.symm⟩, fun ⟨x, hx, he⟩ => ⟨x, hx, he.symm⟩⟩
@@ -94,10 +94,10 @@ theorem odd_cycle_marked_arcs_compression {V : Type*} [Fintype V]
   have hua : u ≠ a := fun he => hnu (he ▸ ha)
   have hub' : u ≠ b := fun he => hnu (he ▸ hb)
   have huc : u ≠ c := fun he => hnu (he ▸ hc)
-  have hAn : ¬A.Nil := fun hn => by have := Walk.nil_iff_length_eq.mp hn; have := hA.pos; omega
+  have hAn : ¬A.Nil := fun hn => by have := Walk.length_eq_zero_iff.mpr hn; have := hA.pos; omega
   have hBDn : ¬(B.append D).Nil := by
     intro hn
-    have hz := Walk.nil_iff_length_eq.mp hn
+    have hz := Walk.length_eq_zero_iff.mpr hn
     rw [Walk.length_append] at hz
     have := hB.pos
     omega
@@ -129,12 +129,12 @@ theorem odd_cycle_marked_arcs_compression {V : Type*} [Fintype V]
       by_cases h1 : u ∈ A.support
       · have h2 : u ∉ B.support := fun h => hnAB ⟨h1, h⟩
         have h3 : u ∉ D.support := fun h => hnAD ⟨h1, h⟩
-        simp only [if_pos h1, if_neg h2, if_neg h3]
+        simp only [ite_eq_left h1, ite_eq_right h2, ite_eq_right h3]
       · by_cases h2 : u ∈ B.support
         · have h3 : u ∉ D.support := fun h => hnBD ⟨h2, h⟩
-          simp only [if_neg h1, if_pos h2, if_neg h3]
+          simp only [ite_eq_right h1, ite_eq_left h2, ite_eq_right h3]
         · have h3 : u ∈ D.support := (hum.resolve_left h1).resolve_left h2
-          simp only [if_neg h1, if_neg h2, if_pos h3]
+          simp only [ite_eq_right h1, ite_eq_right h2, ite_eq_left h3]
     simp only [Q, Walk.length_append]
     omega
   have hsupQ : ∀ z, z ∈ Q.support ↔

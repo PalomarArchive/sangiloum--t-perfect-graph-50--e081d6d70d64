@@ -89,7 +89,7 @@ theorem grading_route_location {V : Type*} [Fintype V]
       intro he
       apply hbball
       rw [he]
-      simp only [closedBall, Set.mem_setOf_eq, SimpleGraph.edist_self, zero_le]
+      simp only [closedBall, Set.mem_ofPred_eq, SimpleGraph.edist_self, zero_le]
     have hbU : keyWitness G B C q hs L W z hk ∉ C ∪ {q} := by
       rintro (hb | hb)
       · exact hbC hb
@@ -131,7 +131,7 @@ theorem grading_route_location {V : Type*} [Fintype V]
           subst x
           exact ⟨(hsupport _).mpr (Or.inr (Or.inl rfl)), hbU⟩
       · rintro (hbret | hbball')
-        · simp only [gradingRetainedCover, dif_neg hk, Set.mem_setOf_eq] at hbret
+        · simp only [gradingRetainedCover, dite_eq_right hk, Set.mem_ofPred_eq] at hbret
           exact hbret.2 (keyIndex G B C q hs L z hk) le_rfl
             (W z hk).property.2.2.symm
         · exact hbball hbball'

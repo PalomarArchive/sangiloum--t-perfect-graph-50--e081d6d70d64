@@ -11,7 +11,7 @@ open SimpleGraph
 private theorem walk_length_two_of_edist_le_two {V : Type*} {G : SimpleGraph V} {u v : V}
     (h : G.edist u v ≤ 2) (hne : u ≠ v) (hna : ¬ G.Adj u v) :
     ∃ p : G.Walk u v, p.length = 2 := by
-  obtain ⟨k, hk, hkle⟩ := (ENat.le_coe_iff (k := 2)).mp h
+  obtain ⟨k, hk, hkle⟩ := (ENat.le_natCast_iff (k := 2)).mp h
   have hk0 : k ≠ 0 := by
     intro hh
     exact hne (edist_eq_zero_iff.mp (hk.trans (by simp [hh])))

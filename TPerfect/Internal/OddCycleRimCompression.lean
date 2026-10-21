@@ -53,7 +53,7 @@ private theorem compress_path {V : Type*} [Fintype V] (G : SimpleGraph V)
     calc
       W.support = (I.map f).support := Walk.support_copy _ _ _
       _ = I.support.map f := Walk.support_map f I
-      _ = I.support.map (mk ∘ Subtype.val) := by simp [f, mk, List.map_congr_left]
+      _ = I.support.map (mk ∘ Subtype.val) := by simp [f, mk]
       _ = P.support.map mk := by rw [← List.map_map, hP]
   have hnoth : mk hub ∉ W.support := by
     rw [hsup, List.mem_map]
@@ -77,7 +77,7 @@ private theorem compress_path {V : Type*} [Fintype V] (G : SimpleGraph V)
       exact (hxw.resolve_left hxv).trans (hyw.resolve_left hyv).symm
   have hWn : ¬ W.Nil := by
     intro h
-    have hz := Walk.nil_iff_length_eq.mp h
+    have hz := Walk.length_eq_zero_iff.mpr h
     omega
   have htailNodup : W.tail.support.Nodup :=
     (W.support_tail_of_not_nil hWn).symm ▸ hnd

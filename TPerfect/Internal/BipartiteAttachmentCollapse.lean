@@ -1,6 +1,6 @@
 module
 public import TPerfect.TMinor
-public import Mathlib.Combinatorics.SimpleGraph.Coloring
+public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 import TPerfect.Internal.BipartiteAttachmentContraction
 import TPerfect.Internal.TMinorTransitivity
 import Mathlib.Tactic
@@ -31,14 +31,14 @@ private theorem bipartite_attachment_collapse_aux (n : ℕ) :
         bipartite_attachment_contract_step G R T hdis hwhole col hc hanti v hv
       let H0 := tContraction G v.val hs
       let R' : Set (Quotient (closedStarSetoid G v.val)) := Set.range e0
-      letI : Fintype (Quotient (closedStarSetoid G v.val)) := Fintype.ofFinite _
+      let : Fintype (Quotient (closedStarSetoid G v.val)) := Fintype.ofFinite _
       have haR : ∀ z : T', col' z = 0 → ∀ r ∈ R', ¬ H0.Adj z.val r := by
         rintro z hz r ⟨s, rfl⟩
         exact ha' z hz s
       have hlt : Nat.card {z : T' // col' z = 0} < n := hdec.trans_le hn
       obtain ⟨W, instW, H, e1, hub, hm1, hhub, hwholeH, hspH⟩ :=
         ih (Nat.card {z : T' // col' z = 0}) hlt H0 R' T' hd' hall col' hc' haR le_rfl
-      letI : Fintype W := instW
+      let : Fintype W := instW
       let j : G.induce R ↪g H0.induce R' :=
         { toFun := fun r => ⟨e0 r, ⟨r, rfl⟩⟩
           inj' := by

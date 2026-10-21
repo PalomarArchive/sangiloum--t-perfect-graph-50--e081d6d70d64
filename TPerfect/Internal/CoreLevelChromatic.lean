@@ -2,7 +2,7 @@
 module
 
 public import TPerfect.Internal.CoreSphereTransfer
-public import Mathlib.Combinatorics.SimpleGraph.Coloring
+public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 
 /-! Chromatic numbers of component distance levels and ambient spheres,
 from the source manuscript. -/

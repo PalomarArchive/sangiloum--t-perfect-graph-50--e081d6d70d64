@@ -196,18 +196,18 @@ theorem grading_route_keyed_isPath_and_isInduced (hk : is_keyed G B C q hs z) :
     change 6 ≤ internalDepth G C q hs.2.2.2 ⟨z.val, Or.inl z.property.1⟩ at ht
     omega
   have hfreshzb : z.val ∉ (p'.concat hmb).support := by
-    simp only [Walk.support_concat, List.concat_eq_append, List.mem_append,
+    simp only [Walk.support_concat, List.mem_append,
       List.mem_singleton, not_or]
     exact ⟨hfreshz, hbz.ne.symm⟩
   have hnoChordz : ∀ x ∈ (p'.concat hmb).support, G.Adj x z.val → x = b := by
     intro x hx hxz
-    simp only [Walk.support_concat, List.concat_eq_append, List.mem_append,
+    simp only [Walk.support_concat, List.mem_append,
       List.mem_singleton] at hx
     rcases hx with hx | rfl
     · exact (grading_route_keyed_no_prefix_neighbor G B C q hs L P z hk x hx hxz).elim
     · rfl
   rw [gradingRoute]
-  simp only [dif_neg hk]
+  simp only [dite_eq_right hk]
   exact isPath_and_isInduced_concat_of_no_chord (p'.concat hmb) hpathb hinducedb
     hfreshzb hbz hnoChordz
 
@@ -226,7 +226,7 @@ theorem grading_route_keyed_support_iff (hk : is_keyed G B C q hs z) (x : V) :
   have hmb : G.Adj m.val b := (W z hk).property.2.2
   have hbz : G.Adj b z.val := (W z hk).property.2.1
   have hroute : gradingRoute G B C q hs L W P z = (p'.concat hmb).concat hbz := by
-    simp [gradingRoute, hnp, p', hmb, hbz, b, m]
+    simp [gradingRoute, hnp, p', b]
     rfl
   rw [hroute]
   have hs1 := Walk.support_concat (p'.concat hmb) hbz
@@ -273,7 +273,7 @@ theorem grading_route_keyed_getVert_prefix (hk : is_keyed G B C q hs z)
   have hroute : gradingRoute G B C q hs L W P z =
       ((p.map (Embedding.induce (C ∪ {q})).toHom).concat hmb).concat hbz := by
     have hnp : ¬ is_plain G B C q hs z := hk
-    simp [gradingRoute, hnp, keyedRoutePrefix, p, m, b]
+    simp [gradingRoute, hnp, keyedRoutePrefix, p, b]
     rfl
   rw [hroute]
   have himap : i ≤ (p.map (Embedding.induce (C ∪ {q})).toHom).length := by

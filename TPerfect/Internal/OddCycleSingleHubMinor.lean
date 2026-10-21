@@ -34,19 +34,19 @@ private theorem odd_cycle_single_hub_minor_aux (n : ℕ) :
       exact ⟨V, instV, G, is_t_minor.refl G,
         odd_wheel_of_universal_hub G (A.append (B.append D))
           hcycle hind hodd hub hout hwhole huniv⟩
-    · push_neg at huniv
+    · push Not at huniv
       obtain ⟨u, hu, hnu⟩ := huniv
       obtain ⟨hs, A', B', D', hA', hB', hD', hcycle', hind', hout', hwhole', hcard,
         ha', hb', hc'⟩ := odd_cycle_marked_arcs_compression G a b c hub A B D
           hcycle hind hA hB hD hout hwhole ha hb hc u hu hnu
-      letI : Fintype (Quotient (closedStarSetoid G u)) := Fintype.ofFinite _
+      let : Fintype (Quotient (closedStarSetoid G u)) := Fintype.ofFinite _
       have hlt : Fintype.card (Quotient (closedStarSetoid G u)) < n := hcard.trans_le hn
       obtain ⟨W, instW, H, hm, hw⟩ :=
         ih (Fintype.card (Quotient (closedStarSetoid G u))) hlt
           (tContraction G u hs) (Quotient.mk _ a) (Quotient.mk _ b)
           (Quotient.mk _ c) (Quotient.mk _ hub) A' B' D'
           hcycle' hind' hA' hB' hD' hout' hwhole' ha' hb' hc' le_rfl
-      letI : Fintype W := instW
+      let : Fintype W := instW
       exact ⟨W, instW, H,
         t_minor_trans (is_t_minor.contract (is_t_minor.refl G) u hs) hm, hw⟩
 

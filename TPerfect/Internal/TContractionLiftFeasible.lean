@@ -54,7 +54,7 @@ private theorem lifted_spliced_sum {V : Type*} [Finite V] (G : SimpleGraph V)
   let y := tContractionLift G u hs x
   have hy : ∀ z ∈ P.support, y z = x (Quotient.mk _ z) := by
     intro z hz
-    exact if_neg (hp z hz)
+    exact ite_eq_right (hp z hz)
   have he : P.support.map y = P.support.map (fun z => x (Quotient.mk _ z)) :=
     List.map_congr_left hy
   have haq := (closed_star_mk_eq_hub_iff G u a).mpr (Or.inr ha)
@@ -63,16 +63,15 @@ private theorem lifted_spliced_sum {V : Type*} [Finite V] (G : SimpleGraph V)
     have ht := congrArg List.tail he
     simpa only [List.map_tail, List.map_map, Function.comp_def] using congrArg List.sum ht
   change (((P.concat hb).cons ha).support.tail.map y).sum = _
-  simp only [Walk.support_cons, List.tail_cons, Walk.support_concat,
-    List.map_concat, List.sum_concat]
+  simp only [Walk.support_cons, List.tail_cons, Walk.support_concat]
   have ht' : (P.support.tail.map y).sum =
       ((P.support.tail.map (Quotient.mk (closedStarSetoid G u))).map x).sum := by
     simpa only [List.map_tail] using ht
   rw [← P.cons_tail_support]
-  simp only [List.map_cons, List.map_append, List.map_singleton, List.sum_cons,
-    List.sum_append, List.sum_singleton, List.tail_cons, ht']
+  simp only [List.map_cons, List.map_append, List.sum_cons,
+    List.sum_append, List.tail_cons, ht']
   dsimp only [y, tContractionLift]
-  rw [if_neg ha.ne.symm, if_pos rfl, haq]
+  rw [ite_eq_right ha.ne.symm, ite_eq_left rfl, haq]
   simp
   ring
 
@@ -86,7 +85,7 @@ private theorem lifted_avoiding_sum_le {V : Type*} [Fintype V]
     (C.support.tail.map (tContractionLift G u hs x)).sum ≤
       ((C.length : ℝ) - 1) / 2 := by
   classical
-  letI := Fintype.ofFinite (Quotient (closedStarSetoid G u))
+  let := Fintype.ofFinite (Quotient (closedStarSetoid G u))
   let D := (C.induce {z | z ≠ u} havoid).map (tContractionDeleteHom G u hs)
   have hl : D.length = C.length := deleted_walk_length G u hs C havoid
   have hd := tStable_closedWalk_odd_sum_le (tContraction G u hs) x hx D (hl.symm ▸ hodd)
@@ -96,7 +95,7 @@ private theorem lifted_avoiding_sum_le {V : Type*} [Fintype V]
       C.support.map (fun z => x (Quotient.mk (closedStarSetoid G u) z)) := by
     apply List.map_congr_left
     intro z hz
-    exact if_neg (havoid z hz)
+    exact ite_eq_right (havoid z hz)
   have ht := congrArg List.tail hmap
   have hw : (C.support.tail.map (tContractionLift G u hs x)).sum =
       (D.support.tail.map x).sum := by
@@ -114,7 +113,7 @@ private theorem lifted_containing_sum_le {V : Type*} [Fintype V]
     (C.support.tail.map (tContractionLift G u hs x)).sum ≤
       ((C.length : ℝ) - 1) / 2 := by
   classical
-  letI := Fintype.ofFinite (Quotient (closedStarSetoid G u))
+  let := Fintype.ofFinite (Quotient (closedStarSetoid G u))
   cases C with
   | nil => exact (hc.not_nil Walk.Nil.nil).elim
   | @cons _ a _ ha p =>

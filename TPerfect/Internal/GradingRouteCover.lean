@@ -25,10 +25,10 @@ theorem grading_route_cover {V : Type*} [Fintype V]
       ∀ b ∈ B, G.Adj b w → b ∈ gradingRetainedCover G B C q hs L z := by
     rintro w ⟨wF, rfl, hearlier⟩ b hb hadj
     by_cases hp : is_plain G B C q hs z
-    · rw [gradingRetainedCover, dif_pos hp]
+    · rw [gradingRetainedCover, dite_eq_left hp]
       exact ⟨hb, ((grading_later_vertices G B C q hs L z).1 hp wF hearlier).2.2
         b hb hadj⟩
-    · rw [gradingRetainedCover, dif_neg hp]
+    · rw [gradingRetainedCover, dite_eq_right hp]
       exact ⟨hb, ((grading_later_vertices G B C q hs L z).2 hp wF hearlier).2.2
         b hb hadj⟩
   refine ⟨hretained, ?_, ?_⟩
@@ -36,9 +36,9 @@ theorem grading_route_cover {V : Type*} [Fintype V]
     rintro b hb ⟨wF, rfl, _⟩
     have hbB : wF.val ∈ B := by
       by_cases hp : is_plain G B C q hs z
-      · rw [gradingRetainedCover, dif_pos hp] at hb
+      · rw [gradingRetainedCover, dite_eq_left hp] at hb
         exact hb.1
-      · rw [gradingRetainedCover, dif_neg hp] at hb
+      · rw [gradingRetainedCover, dite_eq_right hp] at hb
         exact hb.1
     exact Set.disjoint_left.mp hs.2.2.1.1 hbB wF.property.1
   · rintro w hw

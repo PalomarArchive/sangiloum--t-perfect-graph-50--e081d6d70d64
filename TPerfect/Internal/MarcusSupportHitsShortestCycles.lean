@@ -20,7 +20,7 @@ private theorem sum_indicator_cycle_support {V : Type*} [Fintype V]
       S ∩ {w | w ∈ C.support} := by
     ext w
     simp only [Finset.mem_coe, Finset.mem_filter, List.mem_toFinset,
-      Set.mem_inter_iff, Set.mem_setOf_eq]
+      Set.mem_inter_iff, Set.mem_ofPred_eq]
     exact and_comm
   rw [Finset.sum_boole, ← hset, Set.ncard_coe_finset]
 

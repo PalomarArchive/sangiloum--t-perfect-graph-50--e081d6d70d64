@@ -60,9 +60,9 @@ private theorem wheel_indicator_inequality {V : Type*} (G : SimpleGraph V)
   · have hmiss (i : Fin n) : f i ∉ S := by
       intro hi
       exact hS hu hi (hdistinct i) (hspoke i)
-    simp only [hu, hmiss, if_true, if_false, Finset.sum_const_zero,
+    simp only [hu, hmiss, ite_true, ite_false, Finset.sum_const_zero,
       mul_one, add_zero, le_refl]
-  · simp only [hu, if_false, mul_zero, zero_add]
+  · simp only [hu, ite_false, mul_zero, zero_add]
     exact independent_rim_sum_le G n k hn f hrim S hS
 
 /-- Every odd wheel has a feasible one-third vector outside its stable-set polytope. -/
@@ -71,7 +71,7 @@ theorem odd_wheel_not_tPerfect {V : Type*} [Fintype V]
   classical
   obtain ⟨n, hn, hodd, u, f, _, hdistinct, _, hedge⟩ := hw
   obtain ⟨k, hk⟩ := hodd.exists_bit1
-  letI : NeZero n := ⟨by omega⟩
+  let : NeZero n := ⟨by omega⟩
   have hspoke (i : Fin n) : G.Adj u (f i) :=
     (hedge u (f i)).mpr (Or.inl ⟨rfl, i, rfl⟩)
   have hrim (i : Fin n) : G.Adj (f i) (f (i + 1)) :=

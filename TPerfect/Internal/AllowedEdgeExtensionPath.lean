@@ -20,7 +20,7 @@ private theorem allowed_edge_ball_move {V : Type*} [Fintype V] {G : SimpleGraph 
     G.edist b x ≤ G.edist b a + G.edist a x := G.edist_triangle
     _ ≤ 1 + (r : ℕ∞) := add_le_add (le_of_eq (G.edist_eq_one_iff_adj.mpr hab.symm)) hx
     _ = ((r + 1 : ℕ) : ℕ∞) := by
-      simp only [ENat.coe_add, ENat.coe_one]
+      simp only [ENat.natCast_add, ENat.natCast_one]
       exact add_comm _ _
 
 /-- Every path supported on the two fixed routes has the extension's domain and

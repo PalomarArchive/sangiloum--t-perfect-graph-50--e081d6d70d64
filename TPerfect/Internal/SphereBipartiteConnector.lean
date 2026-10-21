@@ -1,7 +1,7 @@
 module
 public import TPerfect.OddGirthAtLeast
 public import Mathlib.Combinatorics.SimpleGraph.Bipartite
-import Mathlib.Combinatorics.SimpleGraph.ConcreteColorings
+import Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions
 import TPerfect.Internal.OddClosedWalk
 import TPerfect.Internal.OddGirthInduce
 import TPerfect.Internal.MinimalConnectorCycleCard

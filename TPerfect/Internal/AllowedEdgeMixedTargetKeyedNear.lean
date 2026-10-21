@@ -84,7 +84,7 @@ theorem allowed_edge_mixed_target_keyed_near_routes {V : Type*} [Fintype V]
     omega
   · exact fun _ hx => Or.inr hx
   · intro x hx
-    simp only [Walk.support_concat, List.concat_eq_append, List.mem_append,
+    simp only [Walk.support_concat, List.mem_append,
       List.mem_singleton] at hx
     rcases hx with hx | rfl
     · exact Or.inl hx

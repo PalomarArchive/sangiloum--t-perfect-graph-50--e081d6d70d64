@@ -44,7 +44,7 @@ theorem joint {V : Type*} [Fintype V]
     have hsucc : c.toNat = (c-1).toNat + 1 := by omega
     rw [hsucc, Nat.cast_add, Nat.cast_one] at hlt
     have hle : J.chromaticNumber ≤ ((c-1).toNat : ℕ∞) :=
-      (ENat.lt_add_one_iff (ENat.coe_ne_top _)).mp hlt
+      (ENat.lt_add_one_iff (ENat.natCast_ne_top _)).mp hlt
     exact SimpleGraph.chromaticNumber_le_iff_colorable.mp hle
   let far := fun K => Classical.choice (hex K)
   obtain ⟨F, _⟩ := joint_global_palette G k c hk hc hodd S W hind heven q hq far

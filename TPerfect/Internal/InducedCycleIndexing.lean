@@ -13,8 +13,8 @@ theorem cycle_getVert_injective {V : Type*} {G : SimpleGraph V} {a : V}
     Function.Injective (fun i : Fin C.length => C.getVert i.val) := by
   intro i j he
   apply Fin.ext
-  exact hc.getVert_injOn' (by simp only [Set.mem_setOf_eq]; omega)
-    (by simp only [Set.mem_setOf_eq]; omega) he
+  exact hc.getVert_injOn' (by simp only [Set.mem_ofPred_eq]; omega)
+    (by simp only [Set.mem_ofPred_eq]; omega) he
 
 /-- The half-open cycle indexing enumerates exactly the actual support. -/
 theorem cycle_mem_support_iff_getVert {V : Type*} {G : SimpleGraph V} {a : V}
@@ -53,7 +53,7 @@ theorem induced_cycle_getVert_adj_iff {V : Type*} {G : SimpleGraph V} {a : V}
     (C : G.Walk a a) (hc : C.IsCycle) (hi : C.toSubgraph.IsInduced)
     (i j : Fin C.length) :
     G.Adj (C.getVert i.val) (C.getVert j.val) ↔ (cycleGraph C.length).Adj i j := by
-  letI : NeZero C.length := ⟨by have := hc.three_le_length; omega⟩
+  let : NeZero C.length := ⟨by have := hc.three_le_length; omega⟩
   rw [cycleGraph_adj_successor (by have := hc.three_le_length; omega)]
   constructor
   · intro hij

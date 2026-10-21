@@ -35,15 +35,15 @@ theorem grading_route_nested_covers {V : Type*} [Fintype V]
       ⟨keyIndex G B C q hs L v hk,
         (key_index_characterization G B C q hs L v hk _).mp rfl, rfl⟩
   by_cases hpz : is_plain G B C q hs z
-  · simp only [gradingRetainedCover, dif_pos hpz, Set.mem_setOf_eq]
+  · simp only [gradingRetainedCover, dite_eq_left hpz, Set.mem_ofPred_eq]
     by_cases hpw : is_plain G B C q hs w
-    · simp only [gradingRetainedCover, dif_pos hpw, Set.mem_setOf_eq] at hb
+    · simp only [gradingRetainedCover, dite_eq_left hpw, Set.mem_ofPred_eq] at hb
       rw [grading_stage_eq_depth_of_plain G B C q hs L z hpz,
         grading_stage_eq_depth_of_plain G B C q hs L w hpw] at hstage
       exact ⟨hb.1, fun v hv => hb.2 v (hv.trans (Nat.sub_le_sub_right hstage 3))⟩
-    · simp only [gradingRetainedCover, dif_neg hpw, Set.mem_setOf_eq] at hb
+    · simp only [gradingRetainedCover, dite_eq_right hpw, Set.mem_ofPred_eq] at hb
       have horder := he
-      simp only [grading_earlier, gradingBlockCode, dif_pos hpz, dif_neg hpw,
+      simp only [grading_earlier, gradingBlockCode, dite_eq_left hpz, dite_eq_right hpw,
         Prod.lex_def] at horder
       have hstrict : gradingStage G B C q hs L z < gradingStage G B C q hs L w := by
         rcases horder with hlt | ⟨_, htag⟩
@@ -68,9 +68,9 @@ theorem grading_route_nested_covers {V : Type*} [Fintype V]
         GradingListing.index_lt_of_depth_lt G C q hs.2.2.2 L i _
           (by rw [hi, ← hkey w hpw]; exact hlt)
       simpa only [hi] using hb.2 i hindex.le
-  · simp only [gradingRetainedCover, dif_neg hpz, Set.mem_setOf_eq]
+  · simp only [gradingRetainedCover, dite_eq_right hpz, Set.mem_ofPred_eq]
     by_cases hpw : is_plain G B C q hs w
-    · simp only [gradingRetainedCover, dif_pos hpw, Set.mem_setOf_eq] at hb
+    · simp only [gradingRetainedCover, dite_eq_left hpw, Set.mem_ofPred_eq] at hb
       rw [grading_stage_eq_key_depth_add_three G B C q hs L z hpz,
         grading_stage_eq_depth_of_plain G B C q hs L w hpw] at hstage
       refine ⟨hb.1, ?_⟩
@@ -81,9 +81,9 @@ theorem grading_route_nested_covers {V : Type*} [Fintype V]
         rw [hkey z hpz]
         exact L.depth_monotone hi
       omega
-    · simp only [gradingRetainedCover, dif_neg hpw, Set.mem_setOf_eq] at hb
+    · simp only [gradingRetainedCover, dite_eq_right hpw, Set.mem_ofPred_eq] at hb
       have horder := he
-      simp only [grading_earlier, gradingBlockCode, dif_neg hpz, dif_neg hpw,
+      simp only [grading_earlier, gradingBlockCode, dite_eq_right hpz, dite_eq_right hpw,
         Prod.lex_def, lt_self_iff_false, false_or, true_and] at horder
       have hindex : keyIndex G B C q hs L z hpz < keyIndex G B C q hs L w hpw := by
         rcases horder with hlt | ⟨_, hlt⟩

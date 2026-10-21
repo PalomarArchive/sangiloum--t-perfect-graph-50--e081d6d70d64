@@ -65,7 +65,7 @@ theorem grading_route_plain_isPath_and_isInduced (hp : is_plain G B C q hs z) :
         omega
       exact (hno v hvdepth hxz).elim
   rw [gradingRoute]
-  simp only [dif_pos hp]
+  simp only [dite_eq_left hp]
   exact isPath_and_isInduced_concat_of_no_chord
     (p.map (Embedding.induce (C ∪ {q})).toHom)
     (grading_shortest_prefix_isPath G C q hs.2.2.2 m p hlen)
@@ -177,7 +177,7 @@ theorem grading_route_plain_support_iff (hp : is_plain G B C q hs z) (x : V) :
     obtain ⟨i, hi, he⟩ := (parent_vertex_characterization G B C q hs L z hp _).mp rfl
     exact he ▸ hi.1
   have hroute : gradingRoute G B C q hs L W P z = p'.concat hpar := by
-    simp [gradingRoute, hp, p', hpar]
+    simp [gradingRoute, hp, p']
   rw [hroute]
   have hsupp := Walk.support_concat p' hpar
   change x ∈ (p'.concat hpar).support ↔ x ∈ p'.support ∨ x = z.val

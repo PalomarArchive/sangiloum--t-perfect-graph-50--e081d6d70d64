@@ -36,7 +36,7 @@ theorem rope_second_halving {V : Type*} [Fintype V]
   classical
   obtain ⟨CY, hCYχ⟩ := exists_component_chromaticNumber_eq (G.induce X) (by omega)
   let Y : Set V := Subtype.val '' CY.supp
-  letI : Fintype Y := Subtype.fintype (Membership.mem Y)
+  let : Fintype Y := Subtype.fintype (Membership.mem Y)
   have hYX : Y ⊆ X := by
     rintro _ ⟨x, _, rfl⟩
     exact x.property

@@ -35,7 +35,7 @@ theorem marcus_positive_convex_decomposition
     ∀ v, z v = if v ∈ s then 1 else 0} at hx
   obtain ⟨ι, hι, z, w, hz, haff, hw, hsum, heq⟩ :=
     eq_pos_convex_span_of_mem_convexHull hx
-  letI := hι
+  let := hι
   have hz' : ∀ i, ∃ s : Set V, G.IsIndepSet s ∧
       ∀ v, z i v = if v ∈ s then 1 else 0 := fun i => hz ⟨i, rfl⟩
   choose S hS hinc using hz'
@@ -46,7 +46,7 @@ theorem marcus_positive_convex_decomposition
     rw [hinc i v, hinc j v, hij]
   let lam : Set V → ℝ := fun s => ∑ i, if S i = s then w i else 0
   have hlam (i : ι) : lam (S i) = w i := by
-    simp only [lam, hinj.eq_iff, Finset.sum_ite_eq', Finset.mem_univ, if_true]
+    simp only [lam, hinj.eq_iff, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   have hne : (Finset.univ : Finset ι).Nonempty := by
     apply Finset.nonempty_of_sum_ne_zero (f := w)
     rw [hsum]

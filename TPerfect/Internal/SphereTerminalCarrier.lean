@@ -14,7 +14,7 @@ private theorem sphere_predecessor {V : Type*} (G : SimpleGraph V) (u z : V)
     (n : ℕ) (hn : 0 < n) (hz : G.edist u z = n) :
     ∃ w, G.Adj w z ∧ G.edist u w = (n - 1 : ℕ) := by
   obtain ⟨p, hp⟩ := exists_walk_of_edist_eq_coe (G.edist_comm.trans hz : G.edist z u = n)
-  have hd : G.dist u z = n := by simp only [SimpleGraph.dist, hz, ENat.toNat_coe]
+  have hd : G.dist u z = n := by simp only [SimpleGraph.dist, hz, ENat.toNat_natCast]
   cases p with
   | nil => simp only [Walk.length_nil] at hp; omega
   | @cons _ w _ ha p =>
@@ -31,13 +31,13 @@ private theorem sphere_ball_reachable {V : Type*} (G : SimpleGraph V) (u : V)
     (z : V) (hz : G.edist u z ≤ (r : ℕ∞)) :
     (G.induce A).Reachable ⟨u, hA (by simp)⟩ ⟨z, hA hz⟩ := by
   classical
-  have hfin : G.edist u z ≠ ⊤ := ne_top_of_le_ne_top (ENat.coe_ne_top r) hz
+  have hfin : G.edist u z ≠ ⊤ := ne_top_of_le_ne_top (ENat.natCast_ne_top r) hz
   obtain ⟨p, hp⟩ := exists_walk_of_edist_ne_top hfin
   have hs : ∀ w ∈ p.support, w ∈ A := by
     intro w hw
     apply hA
     exact (G.edist_le (p.takeUntil w hw)).trans
-      ((by exact_mod_cast p.length_takeUntil_le hw :
+      ((by exact_mod_cast p.length_takeUntil_le_length hw :
         ((p.takeUntil w hw).length : ℕ∞) ≤ p.length).trans (hp ▸ hz))
   exact ⟨p.induce A hs⟩
 
@@ -82,7 +82,7 @@ theorem sphere_terminal_carrier {V : Type*} [Fintype V]
     · exact hyr i
     · exact sphere_ball_reachable G u (t - 3) A hbA z hb
   have hconn : (G.induce A).Connected := by
-    letI : Nonempty A := ⟨⟨u, huA⟩⟩
+    let : Nonempty A := ⟨⟨u, huA⟩⟩
     exact ⟨fun a b => (hr a).symm.trans (hr b)⟩
   have hxx : ∀ i j, ¬ G.Adj (x i) (x j) := by
     intro i j ha

@@ -12,7 +12,7 @@ theorem parent_index_existsUnique :
     (hs : is_extension_setting G B C q)
     (L : GradingListing G C q hs.2.2.2)
     (z : {z : V // z ∈ C ∧ 5 < G.edist q z})
-    (hp : is_plain G B C q hs z),
+    (_hp : is_plain G B C q hs z),
     ∃! i : Fin L.length,
       G.Adj (L.enumeration i).val.val z.val ∧
       ∀ j : Fin L.length, G.Adj (L.enumeration j).val.val z.val → i ≤ j :=

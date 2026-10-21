@@ -13,7 +13,7 @@ theorem connected_induce_compl_of_at_most_one_neighbor {V : Type*}
     (hleaf : ∀ x ∈ L, ∀ y z, G.Adj x y → G.Adj x z → y = z)
     (hn : Lᶜ.Nonempty) : (G.induce Lᶜ).Connected := by
   classical
-  letI : Nonempty ↥(Lᶜ) := ⟨⟨hn.choose, hn.choose_spec⟩⟩
+  let : Nonempty ↥(Lᶜ) := ⟨⟨hn.choose, hn.choose_spec⟩⟩
   refine ⟨fun a b => ?_⟩
   obtain ⟨p, hp⟩ := hc.exists_isPath a.val b.val
   have havoid : ∀ x ∈ p.support, x ∈ Lᶜ := by
@@ -32,8 +32,8 @@ theorem connected_induce_compl_of_at_most_one_neighbor {V : Type*}
       simpa only [show i - 1 + 1 = i by omega] using h
     have hadj2 : G.Adj (p.getVert i) (p.getVert (i + 1)) := p.adj_getVert_succ hilt
     have he := hleaf _ hxL _ _ hadj1 hadj2
-    have heidx := hp.getVert_injOn (by simp only [Set.mem_setOf_eq]; omega)
-      (by simp only [Set.mem_setOf_eq]; omega) he
+    have heidx := hp.getVert_injOn (by simp only [Set.mem_ofPred_eq]; omega)
+      (by simp only [Set.mem_ofPred_eq]; omega) he
     omega
   exact (p.induce Lᶜ havoid).reachable
 

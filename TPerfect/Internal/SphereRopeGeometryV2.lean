@@ -1,7 +1,7 @@
 module
 public import TPerfect.QuasiFiveArithmeticRopeV2
 public import TPerfect.OddGirthAtLeast
-public import Mathlib.Combinatorics.SimpleGraph.Coloring
+public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 import TPerfect.Internal.SphereThreeAttachments
 import TPerfect.Internal.RopeThreeOddArcsV2
 

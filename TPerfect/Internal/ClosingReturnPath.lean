@@ -4,7 +4,7 @@ module
 public import TPerfect.RopeSetting
 import TPerfect.Internal.GradingRoutePrefix
 import Mathlib.Combinatorics.SimpleGraph.Metric
-import Mathlib.Combinatorics.SimpleGraph.Walks.Subwalks
+import Mathlib.Combinatorics.SimpleGraph.Walk.Subwalks
 
 /-! The return path through lower levels in the source manuscript. -/
 
@@ -39,7 +39,7 @@ private theorem connected_lower_levels_with_pair {V : Type*}
   let U : Set V := {a1.val, a2.val} ∪
     Subtype.val '' {x : X | (G.induce X).dist o x ≤ k}
   have ho : o.val ∈ U :=
-    Or.inr ⟨o, by simp only [Set.mem_setOf_eq, dist_self]; omega, rfl⟩
+    Or.inr ⟨o, by simp only [Set.mem_ofPred_eq, dist_self]; omega, rfl⟩
   have hr : ∀ z : U, (G.induce U).Reachable ⟨o.val, ho⟩ z := by
     intro z
     have hzX : z.val ∈ X := by
@@ -83,10 +83,10 @@ private theorem connected_lower_levels_with_pair {V : Type*}
         · have hi0 : w.getVert i = (p.getVert i).val := by
             change (p.map (Embedding.induce X).toHom).getVert i = _
             rw [Walk.getVert_map]
-            simp [Embedding.coe_toHom, Embedding.induce, Embedding.comap_apply]
+            simp [Embedding.induce, Embedding.comap_apply]
           exact hi0.symm.trans hiy
     exact ⟨(w.induce U hw).copy (Subtype.ext rfl) (Subtype.ext rfl)⟩
-  letI : Nonempty U := ⟨⟨o.val, ho⟩⟩
+  let : Nonempty U := ⟨⟨o.val, ho⟩⟩
   exact ⟨fun u v => (hr u).symm.trans (hr v)⟩
 
 private theorem exists_induced_path_in_set {V : Type*} [Fintype V]

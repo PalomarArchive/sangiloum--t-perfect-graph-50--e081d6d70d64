@@ -47,27 +47,27 @@ theorem joint_global_palette {V : Type*} [Fintype V]
     have hv := congrArg Fin.val heq
     by_cases hkodd : k.toNat % 2 = 1
     · have hp := (hf K).1 ⟨z, hz⟩ hb (hdmod.trans hkodd.symm)
-      simp only [wcolour, if_pos hkodd] at hv
+      simp only [wcolour, ite_eq_left hkodd] at hv
       omega
     · have hp := (hf K).2.1 ⟨z, hz⟩ hb (by
         change G.dist (q K).val.val z.val.val % 2 ≠ k.toNat % 2
         omega)
-      simp only [wcolour, if_neg hkodd] at hv
+      simp only [wcolour, ite_eq_right hkodd] at hv
       omega
   let colour : S → Fin c.toNat := fun x =>
     if hx : x ∈ W then wcolour else rcol ⟨x, hx⟩
   have valid {x y : S} (hxy : (G.induce S).Adj x y) : colour x ≠ colour y := by
     by_cases hx : x ∈ W <;> by_cases hy : y ∈ W
     · exact False.elim (((G.induce S).isIndepSet_iff.mp hind) hx hy hxy.ne hxy)
-    · simpa only [colour, dif_pos hx, dif_neg hy] using boundary ⟨x, hx⟩ ⟨y, hy⟩ hxy
-    · simpa only [colour, dif_neg hx, dif_pos hy] using
+    · simpa only [colour, dite_eq_left hx, dite_eq_right hy] using boundary ⟨x, hx⟩ ⟨y, hy⟩ hxy
+    · simpa only [colour, dite_eq_right hx, dite_eq_left hy] using
         (boundary ⟨y, hy⟩ ⟨x, hx⟩ hxy.symm).symm
-    · simpa only [colour, dif_neg hx, dif_neg hy] using
+    · simpa only [colour, dite_eq_right hx, dite_eq_right hy] using
         rcol.valid (v := ⟨x, hx⟩) (w := ⟨y, hy⟩) hxy
   refine ⟨SimpleGraph.Coloring.mk colour valid, ?_⟩
   intro w
   change (colour w.val).val = _
-  simp only [colour, dif_pos w.property, wcolour]
+  simp only [colour, dite_eq_left w.property, wcolour]
   split <;> rfl
 
 end TPerfect.Internal

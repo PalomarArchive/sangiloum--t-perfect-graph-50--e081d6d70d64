@@ -1,7 +1,7 @@
 /- Copyright (c) 2026. All rights reserved. -/
 module
 
-public import Mathlib.Combinatorics.SimpleGraph.Coloring
+public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 
 /-! Chromatic transport from a nested induced carrier to its ambient image,
 as used in the source manuscript. -/

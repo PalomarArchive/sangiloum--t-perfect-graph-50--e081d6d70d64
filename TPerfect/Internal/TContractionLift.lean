@@ -25,7 +25,7 @@ theorem tContractionLift_spoke {V : Type*} [Finite V]
   have he : Quotient.mk (closedStarSetoid G v) z =
       Quotient.mk (closedStarSetoid G v) v :=
     Quotient.sound (Or.inr ⟨Or.inr hz, Or.inl rfl⟩)
-  simp only [tContractionLift, if_neg hz.ne.symm, he, if_true]
+  simp only [tContractionLift, ite_eq_right hz.ne.symm, he, ite_true]
   ring
 
 /-- Feasibility in the quotient implies every coordinate and edge bound for the lift. -/
@@ -44,9 +44,9 @@ theorem tContractionLift_bounds {V : Type*} [Fintype V]
     by_cases hw : w = v
     · subst w
       have hc := hcoord (Quotient.mk (closedStarSetoid G v) v)
-      simp only [tContractionLift, if_true]
+      simp only [tContractionLift, ite_true]
       constructor <;> linarith only [hc.1, hc.2]
-    · simpa only [tContractionLift, if_neg hw] using
+    · simpa only [tContractionLift, ite_eq_right hw] using
         hcoord (Quotient.mk (closedStarSetoid G v) w)
   · intro a b hab
     by_cases ha : a = v
@@ -69,7 +69,7 @@ theorem tContractionLift_bounds {V : Type*} [Fintype V]
         (Quotient.mk (closedStarSetoid G v) a)
         (Quotient.mk (closedStarSetoid G v) b) :=
       ⟨hne, a, b, rfl, rfl, hab⟩
-    simpa only [tContractionLift, if_neg ha, if_neg hb] using hedge _ _ hquot
+    simpa only [tContractionLift, ite_eq_right ha, ite_eq_right hb] using hedge _ _ hquot
 
 end TPerfect.Internal
 end

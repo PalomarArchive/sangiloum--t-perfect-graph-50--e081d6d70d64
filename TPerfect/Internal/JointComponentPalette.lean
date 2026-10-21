@@ -68,19 +68,19 @@ theorem joint_component_palette {V : Type*} [Fintype V]
     · by_cases hpx : G.dist q.val.val x.val.val.val % 2 = k.toNat % 2 <;>
         by_cases hpy : G.dist q.val.val y.val.val.val % 2 = k.toNat % 2
       · exact False.elim (hstable hx hy (hpx.trans hpy.symm) hadj)
-      · simp only [colour, dif_pos hx, dif_pos hy, if_pos hpx, if_neg hpy]
+      · simp only [colour, dite_eq_left hx, dite_eq_left hy, ite_eq_left hpx, ite_eq_right hpy]
         intro heq
         have hv := congrArg Fin.val heq
         dsimp only at hv
         omega
-      · simp only [colour, dif_pos hx, dif_pos hy, if_neg hpx, if_pos hpy]
+      · simp only [colour, dite_eq_left hx, dite_eq_left hy, ite_eq_right hpx, ite_eq_left hpy]
         intro heq
         have hv := congrArg Fin.val heq
         dsimp only at hv
         omega
       · exact False.elim (hstable hx hy (by omega) hadj)
     · by_cases hpx : G.dist q.val.val x.val.val.val % 2 = k.toNat % 2
-      · simp only [colour, dif_pos hx, dif_neg hy, if_pos hpx]
+      · simp only [colour, dite_eq_left hx, dite_eq_right hy, ite_eq_left hpx]
         intro heq
         have hv := congrArg Fin.val heq
         have hlt := (far ⟨y.val, ⟨y.property, hy⟩⟩).isLt
@@ -88,27 +88,27 @@ theorem joint_component_palette {V : Type*} [Fintype V]
         omega
       · exact False.elim (hsep x y hx hpx hy hadj)
     · by_cases hpy : G.dist q.val.val y.val.val.val % 2 = k.toNat % 2
-      · simp only [colour, dif_neg hx, dif_pos hy, if_pos hpy]
+      · simp only [colour, dite_eq_right hx, dite_eq_left hy, ite_eq_left hpy]
         intro heq
         have hv := congrArg Fin.val heq
         have hlt := (far ⟨x.val, ⟨x.property, hx⟩⟩).isLt
         dsimp only [Fin.castLE] at hv
         omega
       · exact False.elim (hsep y x hy hpy hx hadj.symm)
-    · simp only [colour, dif_neg hx, dif_neg hy]
+    · simp only [colour, dite_eq_right hx, dite_eq_right hy]
       intro heq
       exact far.valid (v := ⟨x.val, ⟨x.property, hx⟩⟩)
         (w := ⟨y.val, ⟨y.property, hy⟩⟩) hadj (Fin.castLE_injective hcast heq)
   refine ⟨SimpleGraph.Coloring.mk colour valid, ?_, ?_, ?_⟩
   · intro x hx hp
     change (colour x).val = _
-    simp only [colour, dif_pos hx, if_pos hp]
+    simp only [colour, dite_eq_left hx, ite_eq_left hp]
   · intro x hx hp
     change (colour x).val = _
-    simp only [colour, dif_pos hx, if_neg hp]
+    simp only [colour, dite_eq_left hx, ite_eq_right hp]
   · intro x hx
     change (colour x).val = _
-    simp only [colour, dif_neg hx]
+    simp only [colour, dite_eq_right hx]
     rfl
 
 /-- Choose the component anchors using the audited anchor theorem, and retain

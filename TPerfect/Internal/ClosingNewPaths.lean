@@ -205,8 +205,7 @@ theorem closing_new_paths {V : Type*} [Fintype V]
     let T := (SP.concat ha1q).copy rfl hfirst.symm
     have hTsupp : ∀ x ∈ T.support, x ∈ S.support ∨ x ∈ P.support ∨ x = q1 := by
       intro x hx
-      simp only [T, Walk.support_copy, Walk.support_concat, List.concat_eq_append,
-        List.mem_append, List.mem_singleton] at hx
+      simp only [T, Walk.support_copy, Walk.support_concat,         List.mem_append, List.mem_singleton] at hx
       exact hx.elim (fun hx => (hSPsupp x hx).elim Or.inl (fun hx => Or.inr (Or.inl hx)))
         (fun hx => Or.inr (Or.inr hx))
     refine ⟨T, (Walk.isPath_copy _ _ _).mpr hT, ?_, ?_, ?_, ?_⟩

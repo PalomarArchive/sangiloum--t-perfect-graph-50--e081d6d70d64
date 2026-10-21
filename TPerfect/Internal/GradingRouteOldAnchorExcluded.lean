@@ -35,12 +35,12 @@ theorem grading_route_old_anchor_excluded {V : Type*} [Fintype V]
     simpa only [Nat.zero_add, SimpleGraph.Walk.getVert_zero] using h
   intro hq
   by_cases hpz : is_plain G B C q hs z
-  · simp only [gradingRetainedCover, dif_pos hpz, Set.mem_setOf_eq] at hq
+  · simp only [gradingRetainedCover, dite_eq_left hpz, Set.mem_ofPred_eq] at hq
     apply hq.2 x _ hqx
     change internalDepth G C q hs.2.2.2 x ≤
       internalDepth G C q hs.2.2.2 zU - 3
     omega
-  · simp only [gradingRetainedCover, dif_neg hpz, Set.mem_setOf_eq] at hq
+  · simp only [gradingRetainedCover, dite_eq_right hpz, Set.mem_ofPred_eq] at hq
     have hseven := grading_stage_ge_seven_of_keyed G B C q hs L z hpz
     rw [grading_stage_eq_key_depth_add_three G B C q hs L z hpz] at hseven
     have hkey : 4 ≤ keyDepth G B C q hs L z hpz := by omega

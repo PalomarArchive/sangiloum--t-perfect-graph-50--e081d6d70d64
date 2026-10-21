@@ -102,11 +102,11 @@ theorem opposite_active_budget (c : ℤ) (hc : 2 ≤ c)
   have hchi0 := chromaticNumber_toNat_induce_le_add_one_of_diff_indep G F M hMF hzero
   have hchi1 := chromaticNumber_toNat_induce_le_add_one_of_diff_indep G M A hAM hone
   have hfin : (G.induce F).chromaticNumber ≠ ⊤ :=
-    ne_top_of_le_ne_top (ENat.coe_ne_top _) (G.induce F).chromaticNumber_le_card
+    ne_top_of_le_ne_top (ENat.natCast_ne_top _) (G.induce F).chromaticNumber_le_card
   change ((c + 3).toNat : ℕ∞) ≤ (G.induce F).chromaticNumber at hpotential
   have hpotnat : (c + 3).toNat ≤ (G.induce F).chromaticNumber.toNat := by
-    simpa only [ENat.toNat_coe] using ENat.toNat_le_toNat hpotential hfin
+    simpa only [ENat.toNat_natCast] using ENat.toNat_le_toNat hpotential hfin
   have hbudget : (c + 1).toNat ≤ (G.induce A).chromaticNumber.toNat := by omega
-  exact (ENat.coe_le_coe.mpr hbudget).trans (ENat.coe_toNat_le_self _)
+  exact (ENat.natCast_le_natCast.mpr hbudget).trans (ENat.natCast_toNat_le_self _)
 
 end TPerfect.Internal

@@ -133,7 +133,7 @@ theorem odd_cycle_hub_contraction_setup {V : Type*} [Fintype V]
     intro he
     exact hz.ne ((closed_star_mk_eq_outside_iff G u hub huh hnh z).mp he.symm).symm
   refine ⟨hlen, hs, ?_, hclass, hspoke a ha, hspoke b hb, hspoke c hc⟩
-  letI := Fintype.ofFinite (Quotient (closedStarSetoid G u))
+  let := Fintype.ofFinite (Quotient (closedStarSetoid G u))
   apply Fintype.card_lt_of_surjective_not_injective (Quotient.mk (closedStarSetoid G u))
     Quotient.mk_surjective
   intro hinj

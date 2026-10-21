@@ -2,7 +2,7 @@
 module
 public import TPerfect.InternalDepth
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
-import Mathlib.Combinatorics.SimpleGraph.Walks.Subwalks
+import Mathlib.Combinatorics.SimpleGraph.Walk.Subwalks
 import Mathlib.Combinatorics.SimpleGraph.Metric
 import Lean.Elab.Tactic.Omega
 
@@ -14,6 +14,15 @@ public section
 namespace TPerfect.Internal
 
 open SimpleGraph
+
+/-- Mapping a shortest internal prefix to the ambient graph preserves its path property. -/
+theorem grading_shortest_prefix_isPath {V : Type*} [Fintype V]
+    (G : SimpleGraph V) (C : Set V) (q : V)
+    (hconn : (G.induce (C ∪ {q})).Connected) (v : ↥(C ∪ {q}))
+    (p : (G.induce (C ∪ {q})).Walk ⟨q, Or.inr (Set.mem_singleton q)⟩ v)
+    (hp : p.length = internalDepth G C q hconn v) :
+    (p.map (Embedding.induce (C ∪ {q})).toHom).IsPath :=
+  Walk.IsPath.map (p := p) Subtype.val_injective (p.isPath_of_length_eq_dist hp)
 
 variable {V : Type*} [Fintype V] (G : SimpleGraph V) (C : Set V) (q : V)
   (hconn : (G.induce (C ∪ {q})).Connected) (v : ↥(C ∪ {q}))
@@ -50,11 +59,6 @@ theorem grading_shortest_prefix_adjacent_positions (i j : ℕ)
     exact G.irrefl hadj
   omega
 
-/-- Mapping a shortest internal prefix to the ambient graph preserves its path property. -/
-theorem grading_shortest_prefix_isPath :
-    (p.map (Embedding.induce (C ∪ {q})).toHom).IsPath :=
-  p.map_isPath_of_injective Subtype.val_injective (p.isPath_of_length_eq_dist hp)
-
 /-- The subgraph traversed by a shortest internal prefix is induced in the ambient graph. -/
 theorem grading_shortest_prefix_isInduced :
     (p.map (Embedding.induce (C ∪ {q})).toHom).toSubgraph.IsInduced := by
@@ -69,11 +73,11 @@ theorem grading_shortest_prefix_isInduced :
     have hi : p'.getVert i = (p.getVert i).val := by
       change (p.map (Embedding.induce (C ∪ {q})).toHom).getVert i = _
       rw [Walk.getVert_map]
-      simp [Embedding.coe_toHom, Embedding.induce, Embedding.comap_apply]
+      simp [Embedding.induce, Embedding.comap_apply]
     have hj : p'.getVert j = (p.getVert j).val := by
       change (p.map (Embedding.induce (C ∪ {q})).toHom).getVert j = _
       rw [Walk.getVert_map]
-      simp [Embedding.coe_toHom, Embedding.induce, Embedding.comap_apply]
+      simp [Embedding.induce, Embedding.comap_apply]
     rw [hi, hj] at hxy
     exact hxy
   obtain hij | hji := grading_shortest_prefix_adjacent_positions G C q hconn v p hp

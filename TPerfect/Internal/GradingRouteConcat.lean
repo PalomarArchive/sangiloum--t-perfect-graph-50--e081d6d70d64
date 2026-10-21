@@ -32,7 +32,7 @@ theorem getVert_concat_of_le {V : Type*} {G : SimpleGraph V}
     (hi : i ≤ p.length) :
     (p.concat h).getVert i = p.getVert i := by
   rw [Walk.concat_eq_append]
-  exact (Walk.getVert_append' p (Walk.cons h Walk.nil) i).trans (if_pos hi)
+  exact (Walk.getVert_append' p (Walk.cons h Walk.nil) i).trans (ite_eq_left hi)
 
 /-- Appending a fresh vertex whose only prefix neighbour is the endpoint preserves
 both the path property and inducedness of the walk's subgraph. -/

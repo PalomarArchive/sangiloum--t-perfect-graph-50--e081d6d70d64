@@ -27,8 +27,8 @@ private theorem cycle_base_deletion_connected {V : Type*}
     have hset : {x | x ∈ (p.cons ha).support ∧ x ≠ v} =
         {x | x ∈ P.support} := by
       ext x
-      simp only [Set.mem_setOf_eq, Walk.support_cons, heq, Walk.support_concat,
-        List.mem_cons, List.concat_eq_append, List.mem_append, List.not_mem_nil, or_false]
+      simp only [Set.mem_ofPred_eq, Walk.support_cons, heq, Walk.support_concat,
+        List.mem_cons, List.mem_append, List.not_mem_nil, or_false]
       constructor
       · rintro ⟨hx, hne⟩
         rcases hx with he | hx | he

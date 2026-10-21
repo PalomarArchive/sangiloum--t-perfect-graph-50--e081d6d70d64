@@ -19,10 +19,10 @@ theorem sphere_rope_construction_v2 {V : Type u} [Fintype V]
       ∃ H : SimpleGraph W, is_t_minor G H ∧ is_odd_wheel H := by
   obtain ⟨U,instU,H,hm,a,b,c,hub,A,B,D,ha,hb,hd,hcy,hind,hout,hwhole,
     hsa,hsb,hsc⟩ := sphere_rope_single_hub_v2 G ho u t ht hrope
-  letI : Fintype U := instU
+  let : Fintype U := instU
   obtain ⟨W,instW,K,hmK,hw⟩ := odd_cycle_single_hub_minor H a b c hub A B D
     hcy hind ha hb hd hout hwhole hsa hsb hsc
-  letI : Fintype W := instW
+  let : Fintype W := instW
   exact ⟨W,instW,K,t_minor_trans hm hmK,hw⟩
 
 end TPerfect.Internal

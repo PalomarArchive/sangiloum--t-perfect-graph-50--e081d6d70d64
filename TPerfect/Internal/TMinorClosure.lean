@@ -27,7 +27,7 @@ by
     exact odd_wheel_not_tPerfect G hw
   · intro V _ G hG hminor
     obtain ⟨W, instW, H, hGH, hw⟩ := hminor
-    letI := instW
+    let := instW
     exact odd_wheel_not_tPerfect H hw (isTPerfect_t_minor G H hG hGH)
 
 end TPerfect.Internal

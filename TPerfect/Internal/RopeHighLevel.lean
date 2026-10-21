@@ -31,9 +31,9 @@ theorem rope_high_level {V : Type*} [Fintype V]
       apply Finset.sup_le
       intro i _
       have hfin : (H.induce {x : V | H.dist o x = i}).chromaticNumber ≠ ⊤ :=
-        ne_top_of_le_ne_top (ENat.coe_ne_top _)
+        ne_top_of_le_ne_top (ENat.natCast_ne_top _)
           SimpleGraph.chromaticNumber_le_card
-      rw [← ENat.coe_toNat hfin]
+      rw [← ENat.natCast_toNat hfin]
       exact_mod_cast (show
         (H.induce {x : V | H.dist o x = i}).chromaticNumber.toNat ≤ 11 by
         have := hlow i
@@ -44,7 +44,7 @@ theorem rope_high_level {V : Type*} [Fintype V]
             (fun i => (H.induce {x : V | H.dist o x = i}).chromaticNumber) := hbound
         _ ≤ 2 * (11 : ℕ∞) := mul_le_mul_right hmax 2
         _ = 22 := by norm_num
-    have : H.chromaticNumber.toNat ≤ (22 : ℕ) := ENat.toNat_le_of_le_coe hle
+    have : H.chromaticNumber.toNat ≤ (22 : ℕ) := ENat.toNat_le_of_le_natCast hle
     omega
   obtain ⟨j, hjχ⟩ := hex
   have hj : 7 ≤ j := by
@@ -58,7 +58,7 @@ theorem rope_high_level {V : Type*} [Fintype V]
       exact False.elim
         ((H.isIndepSet_iff.mp hindep) x.property y.property hxy'.ne hxy')
     have : (H.induce {x : V | H.dist o x = j}).chromaticNumber.toNat ≤ (1 : ℕ) :=
-      ENat.toNat_le_of_le_coe hcolour.chromaticNumber_le
+      ENat.toNat_le_of_le_natCast hcolour.chromaticNumber_le
     omega
   refine ⟨j - 1, by omega, ?_⟩
   have hj_eq : j - 1 + 1 = j := by omega
